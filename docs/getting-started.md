@@ -3,8 +3,9 @@
 GraphStructManager (GSM) is a type-safe query builder for Gremlin graph
 databases in Go. This guide walks through the full first cycle: connect to a
 server, define a model, create a vertex, and query it back. Every code block
-on this page is compiled and tested against a live Gremlin server — the
-sources live in the [`examples/gettingstarted`
+on this page is embedded from source that compiles against the published
+module, and the create/query examples are exercised end-to-end against a live
+Gremlin server — the sources live in the [`examples/gettingstarted`
 directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/gettingstarted)
 of the documentation repository.
 
