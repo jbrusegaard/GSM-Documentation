@@ -1,0 +1,59 @@
+site_name: GraphStructManager
+site_description: Type-safe, chainable query builder for Gremlin graph databases in Go
+site_url: https://jbrusegaard.github.io/graph-struct-manager-docs/
+repo_url: https://github.com/jbrusegaard/graph-struct-manager
+repo_name: jbrusegaard/graph-struct-manager
+edit_uri: ""            # repo_url points at the library repo; revisit edit links after the docs repo is published
+docs_dir: docs
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+  palette:
+    - scheme: default
+      toggle: { icon: material/weather-night, name: Switch to dark mode }
+    - scheme: slate
+      toggle: { icon: material/weather-sunny, name: Switch to light mode }
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ..
+      check_paths: true
+  - toc:
+      permalink: true
+  - attr_list
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Concepts:
+    - Models & Tags: concepts/models.md
+    - Interfaces & Extensibility: concepts/interfaces.md
+    - Queries: concepts/queries.md
+    - Writes: concepts/writes.md
+    - Edges: concepts/edges.md
+    - Relations & Preload: concepts/relations.md
+    - Transactions & Hooks: concepts/transactions-hooks.md
+    - Raw Gremlin & Debugging: concepts/raw-and-debugging.md
+  - Gremlin to GSM: gremlin-to-gsm.md
+  - Guides:
+    - Serialization: guides/serialization.md
+    - Custom Labels: guides/labels.md
+    - Unmapped Properties: guides/unmapped-properties.md
+    - Last-Modified Tracking: guides/last-modified.md
+    - IDs: guides/ids.md
+    - Logger: guides/logger.md
+    - Error Handling: guides/errors.md
+  - Reference:
+    - Comparator Operators: reference/operators.md
+    - Config: reference/config.md
+    - Environment Variables: reference/environment.md
+    - Errors: reference/errors.md
