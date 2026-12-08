@@ -26,7 +26,7 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.superfences
   - pymdownx.snippets:
-      base_path: ..
+      base_path: .
       check_paths: true
   - toc:
       permalink: true
