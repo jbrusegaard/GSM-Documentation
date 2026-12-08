@@ -14,9 +14,7 @@ published module; the [Getting Started](getting-started.md) guide walks
 through installing it and running these examples against a local Gremlin
 server.
 
-First, a model: a Go struct that embeds `gsmtypes.Vertex` (which supplies the
-vertex ID and timestamps), with `gremlin` tags mapping the remaining fields to
-vertex properties:
+First, the `Person` model:
 
 ```go
 --8<-- "examples/gettingstarted/gettingstarted.go:model"
