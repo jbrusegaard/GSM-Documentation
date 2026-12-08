@@ -1,0 +1,19 @@
+services:
+  gremlin-server:
+    build:
+      context: .
+      dockerfile: gremlin-config/Dockerfile
+    container_name: gsm-docs-gremlin-server
+    ports:
+      - "8182:8182"
+    volumes:
+      - ./data:/opt/gremlin-server/data
+    environment:
+      - GREMLIN_SERVER_OPTS=-Xms2g -Xmx4g
+      - JAVA_OPTS=-Djava.security.egd=file:/dev/./urandom
+    networks:
+      - gremlin-network
+
+networks:
+  gremlin-network:
+    driver: bridge

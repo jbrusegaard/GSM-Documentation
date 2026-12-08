@@ -1,0 +1,13 @@
+module github.com/jbrusegaard/graph-struct-manager-docs/examples
+
+go 1.27.4
+
+require github.com/jbrusegaard/graph-struct-manager v0.6.5
+
+require (
+	github.com/apache/tinkerpop/gremlin-go/v3 v3.7.4 // indirect
+	github.com/google/uuid v1.6.0 // indirect
+	github.com/gorilla/websocket v1.5.3 // indirect
+	github.com/nicksnyder/go-i18n/v2 v2.5.0 // indirect
+	golang.org/x/text v0.21.0 // indirect
+)
