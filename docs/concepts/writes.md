@@ -136,7 +136,8 @@ blast radius: `Delete` on a query with no `Where` drops the entire label.
 
 The write paths keep `last_modified` current as part of the write itself:
 
-- `Create` stamps both `created_at` and `last_modified` (when tracking is on).
+- `Create` stamps `created_at` unconditionally, and `last_modified` too when
+  tracking is on.
 - `Save` on an existing vertex refreshes `last_modified`; the driver does not
   re-stamp `created_at`.
 - `Update` / `Updates` and `RemoveProperty` / `RemoveProperties` refresh

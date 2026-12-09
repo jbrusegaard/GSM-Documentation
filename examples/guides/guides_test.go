@@ -206,8 +206,7 @@ func TestLastModifiedRename(t *testing.T) {
 	if err := driver.Save(db, &saved); err != nil {
 		t.Fatalf("Save: %v", err)
 	}
-	if !saved.UpdatedAt.After(article.UpdatedAt.Truncate(time.Millisecond)) &&
-		!saved.UpdatedAt.Equal(article.UpdatedAt) {
+	if saved.UpdatedAt.Before(article.UpdatedAt) {
 		t.Errorf("Save refreshed UpdatedAt backwards: %v then %v", article.UpdatedAt, saved.UpdatedAt)
 	}
 	assertStored("after save")

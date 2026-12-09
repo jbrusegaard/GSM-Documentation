@@ -43,6 +43,11 @@ func TestStdlibLoggerCapture(t *testing.T) {
 		t.Fatalf("OpenWithStdlibLogger with GSM_DEBUG: %v", err)
 	}
 	t.Cleanup(loudDB.Close)
+	// The opening line lands with or without GSM_DEBUG — pin it on the
+	// loud leg too.
+	if !strings.Contains(loud.String(), "Opening driver with url:") {
+		t.Errorf("loud buffer = %q, want the opening line", loud.String())
+	}
 	if _, err := loudDB.Label("log_probe").ToList(); err != nil {
 		t.Fatalf("loud raw query: %v", err)
 	}

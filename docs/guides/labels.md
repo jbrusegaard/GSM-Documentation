@@ -34,8 +34,8 @@ query and write the model is used for:
 The live test pins all of this against a Gremlin server:
 
 - after `AddProduct`, exactly one vertex named `widget-a` exists under the
-  `product` label, and **zero** exist under the default `catalog_item`
-  label;
+  `product` label, and no vertex named `widget-a` exists under the default
+  `catalog_item` label;
 - `driver.GetLabel[CatalogItem]()` returns `product`;
 - `FindProduct` locates the item through an ordinary model query, with no
   `HasLabel` step in the code.

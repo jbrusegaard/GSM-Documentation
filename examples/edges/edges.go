@@ -103,7 +103,7 @@ func SubscriptionBetween(db *driver.GremlinDriver, person *Person, topic *Topic)
 // #region delete-unsubscribe
 // Unsubscribe deletes the subscription between a person and a topic:
 // Query.Delete drops every edge the query matches, and the From/To
-// conditions scope it to the single edge between the pair.
+// conditions scope it to the edges between the pair.
 func Unsubscribe(db *driver.GremlinDriver, person *Person, topic *Topic) error {
 	return driver.Edge[SubscribesTo](db).From(person).To(topic).Delete()
 }

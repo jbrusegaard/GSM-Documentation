@@ -11,7 +11,7 @@ sections that follow give the detail.
 | Field                    | Type                                          | Purpose                                                    |
 | ------------------------ | --------------------------------------------- | ---------------------------------------------------------- |
 | `Driver`                 | `DatabaseDriver` (`Gremlin` / `Neptune`)      | Selects the property-cardinality behavior for slice values |
-| `IDGenerator`            | `func() any`                                  | Supplies vertex IDs at create time                         |
+| `IDGenerator`            | `func() any`                                  | Supplies element IDs at create time                        |
 | `GremlinConnectionSettings` | `func(*gremlingo.DriverRemoteConnectionSettings)` | Auth, TLS, and connection tuning for the Gremlin connection |
 | `Logger`                 | `log.Logger`                                  | Replaces the driver's default logger                       |
 

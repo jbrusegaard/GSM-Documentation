@@ -34,7 +34,11 @@ func newUUID(t *testing.T) string {
 }
 
 // guideTestURL resolves the live server URL the same way testdb does:
-// GSM_TEST_URL when set, the local default otherwise.
+// GSM_TEST_URL when set, the local default otherwise. It deliberately
+// duplicates internal/testdb's URL resolution (the urlEnvVar/defaultTest
+// constants and OpenTestDB's env handling in testdb.go) rather than sharing
+// it, to keep that package's footprint untouched — update this in lockstep
+// if testdb's default/env handling changes.
 func guideTestURL(t *testing.T) string {
 	t.Helper()
 	if url := os.Getenv("GSM_TEST_URL"); url != "" {

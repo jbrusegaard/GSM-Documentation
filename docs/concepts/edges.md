@@ -83,8 +83,9 @@ way to list one vertex's edges.
 Two combinations the query builder rejects up front, both pinned by the
 package's live test:
 
-- `From` / `To` are only supported on edge queries — on a `driver.Model[T]`
-  query they error.
+- `From` / `To` are only supported on edge queries — they error on a query
+  for a vertex model, though `driver.Model` of an edge type does not: schema
+  detection makes it an edge query.
 - `From` / `To` cannot be combined with `PreQuery` in either order — either
   sequence errors.
 
@@ -107,7 +108,7 @@ which the live test pins for both the hit and the miss.
 ## Deleting
 
 `Query.Delete` drops every edge the query matches, so the conditions are the
-blast radius. Scoping with `From` / `To` limits the delete to the single edge
+blast radius. Scoping with `From` / `To` limits the delete to the edges
 between the pair.
 
 <<< ../../examples/edges/edges.go#delete-unsubscribe
@@ -120,8 +121,9 @@ ID, then create the new one.
 ## Edge properties
 
 Gremlin edge properties are single-valued, and the driver honors that: it
-writes edge properties without a cardinality argument, because TinkerPop
-rejects cardinality arguments on edge properties.
+writes edge properties without a cardinality argument — the driver's source
+comment puts this down to TinkerPop rejecting cardinality arguments on edge
+properties.
 
 A slice field on an edge model is written as a single list-valued property —
 one value whose value is the list — and whether that is accepted depends on

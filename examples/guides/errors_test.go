@@ -67,6 +67,12 @@ func TestErrNotFoundPattern(t *testing.T) {
 	}
 	_, err = AccountByName(db, missingName)
 	assertSentinel("AccountByName miss", err)
+	// AccountByName wraps as `account %q: %w`, so the miss keeps the quoted
+	// name in its context prefix.
+	if want := fmt.Sprintf("account %q: ", missingName); !strings.HasPrefix(err.Error(), want) {
+		t.Errorf("AccountByName miss error = %q, want the %q context prefix",
+			err.Error(), want)
+	}
 
 	// The caller-side branch: AccountExists distinguishes a miss from a
 	// failed query.

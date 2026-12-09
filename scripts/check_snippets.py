@@ -59,7 +59,10 @@ def go_fence_starts(lines):
             in_fence = False
             continue
         info = fence.group(2).strip()
-        first_word = re.split(r"[\s\[{(]", info, maxsplit=1)[0]
+        # Split on whitespace and on the separators shiki/MDInfo accepts
+        # after the language (brackets, braces, parens, comma, angle), so
+        # exotic info forms like "go,vue" or "go>file" still count as go.
+        first_word = re.split(r"[\s\[{(,>]", info, maxsplit=1)[0]
         if first_word == "go":
             yield number
             in_fence = True

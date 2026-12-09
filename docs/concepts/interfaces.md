@@ -164,6 +164,9 @@ A few details of the contract:
 - The collector receives the properties the mapped fields did not consume —
   the embedded `id`, `created_at`, and `last_modified` are mapped fields, so
   they are not among the leftovers.
+- The value map's `label` key also arrives as a leftover — it is not a mapped
+  field either. The [Unmapped Properties](../guides/unmapped-properties.md)
+  guide pins that live.
 - The driver passes a fresh map on every load, so implementations typically
   just store it.
 

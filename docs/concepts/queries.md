@@ -40,7 +40,9 @@ The `comparator` package supplies the operators — `EQ`, `NEQ`, `GT`, `GTE`,
 Gremlin equivalent: `EQ` becomes a `has(field, value)` step, the ordering
 operators become the matching `P` predicate, and `IN` / `WITHOUT` become
 `within` / `without`. A slice passed to `IN` or `WITHOUT` is expanded into
-its elements; a non-slice value is treated as a one-element list. Two
+its elements; a non-slice value is treated as a one-element list.
+`CONTAINS` carries one caveat: it applies only when the value is a string —
+a non-string value adds no condition, and the query runs without error. Two
 special cases: `Where("id", comparator.EQ, x)` matches on the graph ID
 rather than a property, and a value implementing `gsmtypes.SerializerType`
 is serialized first, so the condition compares against the stored
@@ -81,10 +83,10 @@ One caveat about `Select`'s warning: the driver logs "Select was already
 defined secondary select will override original select!" — but the check
 that produces it is inverted relative to that message. The warning fires
 only when the query started with *no* pre-selected fields, which happens
-for models that collect unmapped properties; for an ordinary tagged model
-it never fires, not even when `Select` is called repeatedly and silently
-replaces the previous selection. The package's live test pins both
-directions.
+for models that collect unmapped properties and for models with no tagged
+fields at all; for an ordinary tagged model it never fires, not even when
+`Select` is called repeatedly and silently replaces the previous
+selection. The package's live test pins both directions.
 
 ## Label scoping
 
