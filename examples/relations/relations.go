@@ -19,17 +19,17 @@ type Person struct {
 	gsmtypes.Vertex
 	Name   string  `gremlin:"name"`
 	Age    int     `gremlin:"age"`
-	Topics []Topic `gremlinEdge:"subscribed"`
+	Topics []Topic `gremlinEdge:"subscribes_to"`
 }
 
 // Topic carries the same relation from the other side: Posts follows
-// outgoing "contains" edges, and Subscribers walks the same "subscribed"
+// outgoing "contains" edges, and Subscribers walks the same "subscribes_to"
 // label in the "in" direction to load the people subscribed to the topic.
 type Topic struct {
 	gsmtypes.Vertex
 	Title       string   `gremlin:"title"`
 	Posts       []Post   `gremlinEdge:"contains"`
-	Subscribers []Person `gremlinEdge:"subscribed,in"`
+	Subscribers []Person `gremlinEdge:"subscribes_to,in"`
 }
 
 // Post is a plain vertex model — the target of the "contains" relation.
@@ -38,10 +38,10 @@ type Post struct {
 	Title string `gremlin:"title"`
 }
 
-// Subscribed is the edge model behind the "subscribed" label the tags name:
-// its snake-cased name is the edge label, so edges created with it are the
-// edges Preload walks.
-type Subscribed struct {
+// SubscribesTo is the edge model behind the "subscribes_to" label the tags
+// name — the same model the Edges page uses: its snake-cased name is the
+// edge label, so edges created with it are the edges Preload walks.
+type SubscribesTo struct {
 	gsmtypes.Edge
 	Weight float64 `gremlin:"weight"`
 }
@@ -52,8 +52,8 @@ type Subscribed struct {
 // PeopleWithTopics loads every person together with their subscribed topics.
 // Preload takes Go struct field names, not gremlin property names, and adds
 // the relation's subtraversal to the query; nothing is sent until a query is
-// run. A person with no "subscribed" edges loads with an empty slice, not an
-// error.
+// run. A person with no "subscribes_to" edges loads with an empty slice, not
+// an error.
 func PeopleWithTopics(db *driver.GremlinDriver) ([]Person, error) {
 	return driver.Model[Person](db).Preload("Topics").Find()
 }
@@ -74,8 +74,8 @@ func PeopleWithTopicsAndPosts(db *driver.GremlinDriver) ([]Person, error) {
 
 // --8<-- [start:preload-in-direction]
 // TopicSubscribers loads a topic with the people subscribed to it: the
-// gremlinEdge tag's "in" direction walks the "subscribed" edges arriving at
-// the topic. Preload works with Find, Take, and ID alike.
+// gremlinEdge tag's "in" direction walks the "subscribes_to" edges arriving
+// at the topic. Preload works with Find, Take, and ID alike.
 func TopicSubscribers(db *driver.GremlinDriver, topicID any) (Topic, error) {
 	return driver.Model[Topic](db).Preload("Subscribers").ID(topicID)
 }

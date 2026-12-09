@@ -11,7 +11,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gremlin/driver"
 )
 
-// The tests use the canonical labels (person / topic / post / subscribed /
+// The tests use the canonical labels (person / topic / post / subscribes_to /
 // contains) and stay isolated by scoping every read to the vertex and edge
 // IDs the test itself created; the live suite runs with -p 1, so no other
 // package's data is in flight.
@@ -66,14 +66,14 @@ func seedPost(t *testing.T, db *driver.GremlinDriver, title string) Post {
 	return p
 }
 
-// seedSubscribed creates a "subscribed" edge with driver.CreateEdge (the
-// Subscribed model supplies the label) and registers its cleanup by edge ID
-// right away.
-func seedSubscribed(t *testing.T, db *driver.GremlinDriver, from, to any, weight float64) Subscribed {
+// seedSubscribesTo creates a "subscribes_to" edge with driver.CreateEdge
+// (the SubscribesTo model supplies the label) and registers its cleanup by
+// edge ID right away.
+func seedSubscribesTo(t *testing.T, db *driver.GremlinDriver, from, to any, weight float64) SubscribesTo {
 	t.Helper()
-	sub := Subscribed{Weight: weight}
+	sub := SubscribesTo{Weight: weight}
 	if err := driver.CreateEdge(db, &sub, from, to); err != nil {
-		t.Fatalf("seed: create subscribed edge %v -> %v: %v", from, to, err)
+		t.Fatalf("seed: create subscribes_to edge %v -> %v: %v", from, to, err)
 	}
 	id := sub.ID
 	t.Cleanup(func() {
@@ -141,7 +141,7 @@ func TestEdgeTagNotPersisted(t *testing.T) {
 	if name, ok := props["name"].([]any); !ok || len(name) != 1 || name[0] != "alice" {
 		t.Errorf("stored name = %v, want [alice]", props["name"])
 	}
-	for _, key := range []string{"Topics", "Subscribers", "Posts", "topics", "subscribed"} {
+	for _, key := range []string{"Topics", "Subscribers", "Posts", "topics", "subscribes_to"} {
 		if v, present := props[key]; present {
 			t.Errorf("stored properties include %q = %v; gremlinEdge fields must never persist", key, v)
 		}
@@ -157,8 +157,8 @@ func TestPreloadSlice(t *testing.T) {
 	seedPerson(t, db, "bob") // no subscribed edges: the empty-relation case
 	carol := seedPerson(t, db, "carol")
 	graphs := seedTopic(t, db, "graphs")
-	seedSubscribed(t, db, &alice, &graphs, 1.5)
-	seedSubscribed(t, db, &carol, &graphs, 3.0)
+	seedSubscribesTo(t, db, &alice, &graphs, 1.5)
+	seedSubscribesTo(t, db, &carol, &graphs, 3.0)
 
 	people, err := PeopleWithTopics(db)
 	if err != nil {
@@ -251,8 +251,8 @@ func TestPreloadNested(t *testing.T) {
 	carol := seedPerson(t, db, "carol")
 	graphs := seedTopic(t, db, "graphs")
 	intro := seedPost(t, db, "intro")
-	seedSubscribed(t, db, &alice, &graphs, 1.5)
-	seedSubscribed(t, db, &carol, &graphs, 3.0)
+	seedSubscribesTo(t, db, &alice, &graphs, 1.5)
+	seedSubscribesTo(t, db, &carol, &graphs, 3.0)
 	seedContains(t, db, graphs.ID, intro.ID)
 
 	people, err := PeopleWithTopicsAndPosts(db)
@@ -298,14 +298,14 @@ func TestPreloadNested(t *testing.T) {
 }
 
 // pins the preload-in-direction page section: Preload("Subscribers") walks
-// the "subscribed" edges arriving at the topic and loads the people.
+// the "subscribes_to" edges arriving at the topic and loads the people.
 func TestPreloadInDirection(t *testing.T) {
 	db := testdb.OpenTestDB(t)
 	alice := seedPerson(t, db, "alice")
 	carol := seedPerson(t, db, "carol")
 	graphs := seedTopic(t, db, "graphs")
-	seedSubscribed(t, db, &alice, &graphs, 1.5)
-	seedSubscribed(t, db, &carol, &graphs, 3.0)
+	seedSubscribesTo(t, db, &alice, &graphs, 1.5)
+	seedSubscribesTo(t, db, &carol, &graphs, 3.0)
 
 	topic, err := TopicSubscribers(db, graphs.ID)
 	if err != nil {
@@ -325,7 +325,7 @@ func TestPreloadInDirection(t *testing.T) {
 }
 
 // pins the preload-dedup page section on both sides of the parallel-edge
-// scenario: driver.CreateEdge allows two "subscribed" edges between the same
+// scenario: driver.CreateEdge allows two "subscribes_to" edges between the same
 // pair, a plain Preload then loads the topic twice, and PreloadDedup loads
 // it once.
 func TestPreloadDedup(t *testing.T) {
@@ -333,8 +333,8 @@ func TestPreloadDedup(t *testing.T) {
 	alice := seedPerson(t, db, "alice")
 	graphs := seedTopic(t, db, "graphs")
 
-	first := seedSubscribed(t, db, &alice, &graphs, 1.5)
-	second := seedSubscribed(t, db, &alice, &graphs, 3.0)
+	first := seedSubscribesTo(t, db, &alice, &graphs, 1.5)
+	second := seedSubscribesTo(t, db, &alice, &graphs, 3.0)
 	if first.ID == nil || second.ID == nil {
 		t.Fatalf("parallel edge create: IDs = %v / %v, want both set", first.ID, second.ID)
 	}

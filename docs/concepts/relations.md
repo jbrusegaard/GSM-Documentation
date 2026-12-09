@@ -20,10 +20,10 @@ caveats called out below.
 A `gremlinEdge` tag declares a relation to another GSM vertex struct. The tag
 value is the edge label, and an optional direction follows after a comma —
 `out` (the default), `in`, or `both`. `Person.Topics` follows outgoing
-`subscribed` edges; `Topic.Subscribers` walks the same `subscribed` label in
-the `in` direction; `Topic.Posts` follows outgoing `contains` edges. The
-related type is the field's element type — a struct, a pointer to struct, or
-a slice of either.
+`subscribes_to` edges; `Topic.Subscribers` walks the same `subscribes_to`
+label in the `in` direction; `Topic.Posts` follows outgoing `contains`
+edges. The related type is the field's element type — a struct, a pointer to
+struct, or a slice of either.
 
 ```go
 --8<-- "examples/relations/relations.go:edge-tag"
@@ -39,8 +39,8 @@ pins the never-persisted side with a raw property read.
 Preload only walks edges that already exist: it reads, it never writes. A
 vertex whose relation has no edges loads with an empty relation and no error.
 Creating the edges themselves is ordinary edge work — see the
-[Edges](edges.md) page; in this package the `Subscribed` edge model produces
-the `subscribed` label the tags name.
+[Edges](edges.md) page; the `SubscribesTo` edge model there is the same one
+this package uses, and its `subscribes_to` label is the label the tags name.
 
 ## Preloading a relation
 
@@ -56,8 +56,7 @@ server until the query runs.
 relation's subtraversals to the traversal they build. A slice field loads
 **all** related vertices; a struct or pointer field loads the **first**
 related vertex, and a pointer field stays nil when there is no edge. The
-live test pins the slice side through all three run methods and the
-empty-relation case.
+package's tests pin the slice side through Find, Take, and ID.
 
 Invalid preloads fail at execution, not at compile time: an unknown field
 name, or one that exists but has no `gremlinEdge` tag, is reported as an
@@ -93,7 +92,7 @@ load the people subscribed to it without any outgoing edges of its own:
 ```
 
 The live test pins the direction: the subscribers come back over the
-`subscribed` edges arriving at the topic.
+`subscribes_to` edges arriving at the topic.
 
 ## Deduplicating reachable-twice relations
 
@@ -111,7 +110,7 @@ Dedup applies to the relationship at the **end** of each path:
 not the `Topics` slice on each person.
 
 The package's live test pins both sides of the parallel-edge scenario:
-`driver.CreateEdge` allows two `subscribed` edges between the same pair of
+`driver.CreateEdge` allows two `subscribes_to` edges between the same pair of
 vertices, and a plain `Preload("Topics")` then loads the topic twice — while
 `PreloadDedup("Topics")` loads it once.
 
