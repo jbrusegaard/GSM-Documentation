@@ -6,6 +6,7 @@
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs"
   },
+  "//": "Build-script approvals live in pnpm-workspace.yaml (allowBuilds) — pnpm 12 ignores onlyBuiltDependencies in package.json",
   "devDependencies": {
     "vitepress": "1.6.4"
   }

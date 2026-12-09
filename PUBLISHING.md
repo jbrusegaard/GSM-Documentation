@@ -7,21 +7,31 @@ owner. Unless noted otherwise, run commands from the docs repo root.
 ## 1. Final local verification
 
 ```console
-.venv/bin/mkdocs build --strict
+pnpm install && pnpm run docs:build
 cd examples && go build ./... && go vet ./... && go test -run '^$' ./... && cd ..
 ```
 
-If `.venv` is missing on this machine, recreate it first:
-`python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
+If `node_modules` is missing on this machine, `pnpm install` (step above)
+recreates it; nothing else needs to be installed by hand.
 
 Then run the examples against a live Gremlin server:
 
 ```console
 docker compose up -d
-cd examples && GSM_LIVE=1 go test ./... -count=1 && cd ..
+cd examples && GSM_LIVE=1 go test -p 1 ./... -count=1 && cd ..
 ```
 
 Keep the server up until the site is verified, then `docker compose down`.
+
+Want to look at the site first, without deploying? The local preview servers:
+
+```console
+pnpm run docs:dev       # live-reload dev server → http://127.0.0.1:5173/graph-struct-manager-docs/
+pnpm run docs:preview   # serves the built site from docs/.vitepress/dist → http://127.0.0.1:4173/graph-struct-manager-docs/
+```
+
+Both URLs carry the `/graph-struct-manager-docs/` base path — the same path
+the live site uses.
 
 ## 2. Create the GitHub repo and push
 
@@ -48,10 +58,13 @@ Replace `<id>` with the run ID of the "Deploy docs" run.
 
 Open <https://jbrusegaard.github.io/graph-struct-manager-docs/> and check:
 
-- search finds terms (the index works),
+- local search finds "Gremlin to GSM" (the search index works),
 - the dark-mode toggle switches palettes,
-- navigation tabs and section links resolve (no 404s),
-- code blocks show copy buttons and copy correctly.
+- sidebar navigation and section links resolve (no 404s),
+- code-group tabs render and switch (once the conversion guide page lands),
+- code blocks show copy buttons and copy correctly,
+- the URL path is `/graph-struct-manager-docs/` and the home page's CTA
+  buttons resolve.
 
 ## 6. Link from the GSM repo
 
@@ -81,7 +94,7 @@ release, bring the docs examples along:
 
    ```console
    docker compose up -d
-   cd examples && GSM_LIVE=1 go test ./... -count=1 && cd ..
+   cd examples && GSM_LIVE=1 go test -p 1 ./... -count=1 && cd ..
    ```
 
 3. Rewrite the version-dependent notes in `docs/` — anything that describes
@@ -90,10 +103,16 @@ release, bring the docs examples along:
 4. Rebuild and ship:
 
    ```console
-   .venv/bin/mkdocs build --strict
+   pnpm run docs:build
    python3 scripts/check_snippets.py
    git add -A && git commit -m "Update examples for GSM vX.Y.Z" && git push
    ```
 
    The push triggers `.github/workflows/deploy.yml`, which updates the live
    site.
+
+## Maintenance notes
+
+- Do not enable `cleanUrls` in `docs/.vitepress/config.mts` without dropping
+  the hardcoded `.html` suffixes in `docs/index.md`'s `withBase('/…html')` CTA
+  hrefs — they would 404 under clean URLs.

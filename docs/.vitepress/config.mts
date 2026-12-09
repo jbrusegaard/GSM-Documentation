@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitepress'
 
-// Nav transcribed from mkdocs.yml (kept as the nav source of truth until the
-// MkDocs toolchain is removed). Links are root-relative; VitePress prepends
-// `base` automatically.
+// Links are root-relative; VitePress prepends `base` automatically.
+// Maintenance: enabling `cleanUrls` would 404 docs/index.md's hardcoded
+// `withBase('/…html')` CTA hrefs — drop their `.html` suffixes if you do.
 export default defineConfig({
   lang: 'en-US',
   title: 'GraphStructManager',
