@@ -12,8 +12,8 @@ the published module — the site documents **v0.6.5** — and the sources live
 in the [`examples/raw`
 directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/raw)
 of the documentation repository. The package's live tests run every example
-against a Gremlin server and pin the documented behavior, including the
-caveats called out below.
+against a Gremlin server and pin the behaviors they cover; statements the
+tests do not pin are verified against the published v0.6.5 source.
 
 ## The examples' models
 
@@ -123,7 +123,8 @@ predictable. In rough order of how much you give up:
 
 Set `GSM_DEBUG` to exactly `true` and the driver logs every traversal it is
 about to send, one `INFO` line per query. The lines below are captured from
-the example package's live test run:
+the example package's live test run (lines from adjacent runs; format
+representative):
 
 ```console
 2026-12-09 11:13:32 INFO Opening driver with url: ws://localhost:8182/gremlin

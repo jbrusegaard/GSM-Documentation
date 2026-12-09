@@ -374,8 +374,12 @@ func TestCustomLoggerCapture(t *testing.T) {
 }
 
 func TestGSMDebugLogsRunningQuery(t *testing.T) {
-	// A driver opened without GSM_DEBUG dumps nothing: the variable is read
-	// once, when the driver opens — setting it later changes nothing.
+	// Hermetic against an ambient GSM_DEBUG=true: the empty value fails the
+	// == "true" check, so the quiet driver below is quiet by construction.
+	t.Setenv("GSM_DEBUG", "")
+
+	// A driver opened without GSM_DEBUG=true dumps nothing: the variable is
+	// read once, when the driver opens — setting it later changes nothing.
 	quietDB, quiet, err := OpenWithLogger(testURL())
 	if err != nil {
 		t.Fatalf("OpenWithLogger: %v", err)
