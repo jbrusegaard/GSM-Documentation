@@ -34,9 +34,7 @@ The examples use the same domain the rest of the site uses: a `Person`, the
 the two hook-relevant fields this page explains — a stored `Slug` and an
 untagged `DisplayName`.
 
-```go
---8<-- "examples/transactions/transactions.go:person-model"
-```
+<<< ../../examples/transactions/transactions.go#person-model
 
 ## Committing and rolling back
 
@@ -47,9 +45,7 @@ it — so transactional code looks like ordinary driver code. Returning `nil`
 commits everything the callback wrote; returning an error rolls the whole
 transaction back.
 
-```go
---8<-- "examples/transactions/transactions.go:transaction-commit"
-```
+<<< ../../examples/transactions/transactions.go#transaction-commit
 
 The package's live test pins the commit side: after `Subscribe` returns, the
 person, the topic, and the weighted `subscribes_to` edge are all readable —
@@ -58,9 +54,7 @@ the three writes became visible together.
 A callback that returns an error discards its writes, including ones that
 already ran inside the transaction:
 
-```go
---8<-- "examples/transactions/transactions.go:transaction-rollback"
-```
+<<< ../../examples/transactions/transactions.go#transaction-rollback
 
 A panicking callback is rolled back too, and the panic itself propagates to
 the caller — `Transaction` rolls back on panic and re-panics; it does not
@@ -76,9 +70,7 @@ span several calls rather than one callback. With manual control the caller
 owns the bookkeeping: every failure path needs an explicit `Rollback`, and
 `Commit` is what makes the writes durable.
 
-```go
---8<-- "examples/transactions/transactions.go:manual-begin-commit"
-```
+<<< ../../examples/transactions/transactions.go#manual-begin-commit
 
 The driver reports its state with `InTransaction()`, and two sentinel errors
 cover the misuse cases — `ErrNestedTransaction` when `Begin` is called on a
@@ -119,9 +111,7 @@ to the caller. Edges run the create and update hooks through `CreateEdge` and
 two powers: it can abort the create by returning an error, and the fields it
 sets are stored with the vertex.
 
-```go
---8<-- "examples/transactions/transactions.go:hook-before-create"
-```
+<<< ../../examples/transactions/transactions.go#hook-before-create
 
 The package's live test pins both powers: the slug the hook derives is
 stored on the vertex and readable back, and an empty name aborts the create
@@ -136,9 +126,7 @@ place for derived, loaded-only state — and because a field without a gremlin
 tag is never written to the graph, the field it fills stays out of the stored
 vertex.
 
-```go
---8<-- "examples/transactions/transactions.go:hook-after-find"
-```
+<<< ../../examples/transactions/transactions.go#hook-after-find
 
 The package's live test pins the call sites: `Find` fills the derived field on
 every row, and `Take` and `ID` fill it for their single row.

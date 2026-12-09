@@ -11,7 +11,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gsmtypes"
 )
 
-// --8<-- [start:model]
+// #region model
 // Person is a vertex model: the embedded gsmtypes.Vertex supplies the ID and
 // timestamp fields, and the gremlin tags map the other fields to vertex
 // properties.
@@ -22,17 +22,17 @@ type Person struct {
 	Email string `gremlin:"email"`
 }
 
-// --8<-- [end:model]
+// #endregion model
 
-// --8<-- [start:connect]
+// #region connect
 // Connect opens a driver against the local Gremlin server.
 func Connect() (*driver.GremlinDriver, error) {
 	return driver.Open("ws://localhost:8182")
 }
 
-// --8<-- [end:connect]
+// #endregion connect
 
-// --8<-- [start:create-person]
+// #region create-person
 // CreatePerson stores a new Person vertex and returns it with its ID set.
 func CreatePerson(db *driver.GremlinDriver) (*Person, error) {
 	alice := Person{
@@ -46,9 +46,9 @@ func CreatePerson(db *driver.GremlinDriver) (*Person, error) {
 	return &alice, nil
 }
 
-// --8<-- [end:create-person]
+// #endregion create-person
 
-// --8<-- [start:find-person]
+// #region find-person
 // FindPersonByEmail looks up a single person by their email address.
 func FindPersonByEmail(db *driver.GremlinDriver) (*Person, error) {
 	found, err := driver.Model[Person](db).
@@ -60,9 +60,9 @@ func FindPersonByEmail(db *driver.GremlinDriver) (*Person, error) {
 	return &found, nil
 }
 
-// --8<-- [end:find-person]
+// #endregion find-person
 
-// --8<-- [start:list-people]
+// #region list-people
 // ListPeopleOver18 returns every person aged 18 or older, ordered by name.
 func ListPeopleOver18(db *driver.GremlinDriver) ([]Person, error) {
 	people, err := driver.Model[Person](db).
@@ -75,4 +75,4 @@ func ListPeopleOver18(db *driver.GremlinDriver) ([]Person, error) {
 	return people, nil
 }
 
-// --8<-- [end:list-people]
+// #endregion list-people

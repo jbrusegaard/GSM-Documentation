@@ -13,7 +13,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gsmtypes"
 )
 
-// --8<-- [start:pointer-embed]
+// #region pointer-embed
 // The shape to avoid: a pointer-embedded vertex. The model still compiles
 // and passes the driver's interface check, but the embedded ID and
 // timestamps are dropped on both the write and the load path, and Create
@@ -24,9 +24,9 @@ type PointerPerson struct {
 	Name string `gremlin:"name"`
 }
 
-// --8<-- [end:pointer-embed]
+// #endregion pointer-embed
 
-// --8<-- [start:custom-label-iface]
+// #region custom-label-iface
 // User stores its vertices under a custom label. Implementing
 // gsmtypes.CustomLabelType — a single Label() string method — is all it
 // takes: a non-empty Label() return wins over the snake-cased struct name.
@@ -38,9 +38,9 @@ type User struct {
 // Label returns the label for this model's vertices.
 func (User) Label() string { return "user" }
 
-// --8<-- [end:custom-label-iface]
+// #endregion custom-label-iface
 
-// --8<-- [start:serializer-type]
+// #region serializer-type
 // Attributes is persisted as a JSON string: Gremlin property values must be
 // primitives, so the type implements gsmtypes.SerializerType to convert
 // itself before it is written, and gsmtypes.DeserializerType to convert the
@@ -71,9 +71,9 @@ func (a *Attributes) DeserializeGremlinValue(value any) error {
 	return nil
 }
 
-// --8<-- [end:serializer-type]
+// #endregion serializer-type
 
-// --8<-- [start:serializer-roundtrip]
+// #region serializer-roundtrip
 // Server carries the serialized field, and RoundTripServer runs the whole
 // cycle: create stores the JSON string, and loading the vertex by ID hands
 // the stored value back to DeserializeGremlinValue.
@@ -100,9 +100,9 @@ func RoundTripServer(db *driver.GremlinDriver) (Server, error) {
 	return loaded, nil
 }
 
-// --8<-- [end:serializer-roundtrip]
+// #endregion serializer-roundtrip
 
-// --8<-- [start:lastmodified-iface]
+// #region lastmodified-iface
 // Post renames the automatically tracked last-modified property from
 // "last_modified" to "updated_at", and redirects the driver's timestamp
 // into the custom field.
@@ -121,9 +121,9 @@ func (p *Post) LastModifiedProperty() string { return "updated_at" }
 // that is not the tracked property is skipped on writes.
 func (p *Post) SetVertexLastModified(ts time.Time) { p.UpdatedAt = ts }
 
-// --8<-- [end:lastmodified-iface]
+// #endregion lastmodified-iface
 
-// --8<-- [start:unmapped-iface]
+// #region unmapped-iface
 // Topic captures every stored property that no mapped field claims: after
 // loading, the driver hands the leftovers to SetUnmappedProperties.
 type Topic struct {
@@ -139,4 +139,4 @@ func (t *Topic) SetUnmappedProperties(properties map[string]any) {
 	t.unmapped = properties
 }
 
-// --8<-- [end:unmapped-iface]
+// #endregion unmapped-iface

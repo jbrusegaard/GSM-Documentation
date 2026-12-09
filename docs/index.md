@@ -16,26 +16,18 @@ server.
 
 First, the `Person` model:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:model"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#model
 
 Open a driver against a Gremlin server's WebSocket endpoint:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:connect"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#connect
 
 Store a new person — the server assigns the ID, and `Create` sets it on your
 struct:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:create-person"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#create-person
 
 And query it back: `Where` takes a condition built from the `comparator`
 package's operators, and `Take` returns the first match:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:find-person"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#find-person

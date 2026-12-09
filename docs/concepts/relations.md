@@ -25,9 +25,7 @@ label in the `in` direction; `Topic.Posts` follows outgoing `contains`
 edges. The related type is the field's element type — a struct, a pointer to
 struct, or a slice of either.
 
-```go
---8<-- "examples/relations/relations.go:edge-tag"
-```
+<<< ../../examples/relations/relations.go#edge-tag
 
 Relation fields are not vertex properties. The driver skips
 `gremlinEdge`-tagged fields when it writes a vertex, so they never appear on
@@ -48,9 +46,7 @@ this package uses, and its `subscribes_to` label is the label the tags name.
 attaches the relation's subtraversal to the query. Nothing is sent to the
 server until the query runs.
 
-```go
---8<-- "examples/relations/relations.go:preload-slice"
-```
+<<< ../../examples/relations/relations.go#preload-slice
 
 `Preload` works with `Find`, `Take`, and `ID` alike — all three attach the
 relation's subtraversals to the traversal they build. A slice field loads
@@ -68,9 +64,7 @@ package's live test pins both errors through all three run methods.
 A dot-separated path loads a relation of a relation, and the intermediate
 levels are preloaded implicitly:
 
-```go
---8<-- "examples/relations/relations.go:preload-nested"
-```
+<<< ../../examples/relations/relations.go#preload-nested
 
 Each level of the path is fetched once per vertex at the level above, so a
 shared topic's posts are loaded into *each* person's copy of the topic —
@@ -87,9 +81,7 @@ dotted call — the live test pins the merged result.
 The `in` direction walks the edges arriving at the vertex, so a topic can
 load the people subscribed to it without any outgoing edges of its own:
 
-```go
---8<-- "examples/relations/relations.go:preload-in-direction"
-```
+<<< ../../examples/relations/relations.go#preload-in-direction
 
 The live test pins the direction: the subscribers come back over the
 `subscribes_to` edges arriving at the topic.
@@ -101,9 +93,7 @@ edges between the same pair, or through a `both` direction tag.
 `PreloadDedup` behaves like `Preload` but removes duplicate related vertices
 from the loaded slice, deduplicated by vertex identity.
 
-```go
---8<-- "examples/relations/relations.go:preload-dedup"
-```
+<<< ../../examples/relations/relations.go#preload-dedup
 
 Dedup applies to the relationship at the **end** of each path:
 `PreloadDedup("Topics.Posts")` deduplicates the `Posts` slice on each topic,

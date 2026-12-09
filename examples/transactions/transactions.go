@@ -13,7 +13,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gsmtypes"
 )
 
-// --8<-- [start:person-model]
+// #region person-model
 // Person is the model the examples use. The embedded gsmtypes.Vertex
 // supplies the ID and timestamps, and the gremlin-tagged fields map to
 // vertex properties. Slug is a derived field the BeforeCreate hook fills and
@@ -41,9 +41,9 @@ type SubscribesTo struct {
 	Weight float64 `gremlin:"weight"`
 }
 
-// --8<-- [end:person-model]
+// #endregion person-model
 
-// --8<-- [start:transaction-commit]
+// #region transaction-commit
 // Subscribe creates the person, the topic, and the "subscribes_to" edge in
 // one transaction: all three writes become visible together, or not at all.
 // The callback's tx driver works with the package-level functions unchanged;
@@ -72,9 +72,9 @@ func Subscribe(
 	return person, topic, sub, err
 }
 
-// --8<-- [end:transaction-commit]
+// #endregion transaction-commit
 
-// --8<-- [start:transaction-rollback]
+// #region transaction-rollback
 // CreateThenFail creates a person and then fails the unit of work: the
 // callback returns an error after the create already ran inside the
 // transaction, and the driver rolls the whole thing back. The returned
@@ -92,9 +92,9 @@ func CreateThenFail(db *driver.GremlinDriver, name string) (Person, error) {
 	return person, err
 }
 
-// --8<-- [end:transaction-rollback]
+// #endregion transaction-rollback
 
-// --8<-- [start:manual-begin-commit]
+// #region manual-begin-commit
 // RenamePerson uses the manual form: Begin returns a second driver bound to
 // the transaction, reads and writes go through that driver, and Commit makes
 // the change durable. On any failure the caller rolls back explicitly —
@@ -118,9 +118,9 @@ func RenamePerson(db *driver.GremlinDriver, id any, name string) error {
 	return tx.Commit()
 }
 
-// --8<-- [end:manual-begin-commit]
+// #endregion manual-begin-commit
 
-// --8<-- [start:hook-before-create]
+// #region hook-before-create
 // BeforeCreate runs after the driver stamps the timestamps but before it
 // serializes the struct: returning an error aborts the create — nothing is
 // sent — and fields the hook sets are stored with the vertex.
@@ -132,9 +132,9 @@ func (p *Person) BeforeCreate(db *driver.GremlinDriver) error {
 	return nil
 }
 
-// --8<-- [end:hook-before-create]
+// #endregion hook-before-create
 
-// --8<-- [start:hook-after-find]
+// #region hook-after-find
 // AfterFind runs on every loaded row, after the result is unloaded into the
 // struct: Find calls it per result, and Take and ID call it for the single
 // row they return. It is where loaded-only state gets derived.
@@ -143,4 +143,4 @@ func (p *Person) AfterFind(db *driver.GremlinDriver) error {
 	return nil
 }
 
-// --8<-- [end:hook-after-find]
+// #endregion hook-after-find

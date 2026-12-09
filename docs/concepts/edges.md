@@ -24,9 +24,7 @@ model as an edge, so `driver.Edge[T]` queries traverse `g.E()` instead of
 `g.V()`, and the struct's snake-cased name — `SubscribesTo` — becomes the
 default edge label, `subscribes_to`.
 
-```go
---8<-- "examples/edges/edges.go:edge-model"
-```
+<<< ../../examples/edges/edges.go#edge-model
 
 `driver.Edge[E]` is the query builder for edge models — the counterpart of
 `driver.Model[T]` for vertices — and it fails fast with an error when `E` does
@@ -43,9 +41,7 @@ An endpoint that is nil, or a vertex struct that has no ID yet, fails the call
 before anything is written, and when an endpoint is missing on the server the
 error names both candidate vertices.
 
-```go
---8<-- "examples/edges/edges.go:create-edge"
-```
+<<< ../../examples/edges/edges.go#create-edge
 
 As with vertices, `CreateEdge` stamps `created_at` and `last_modified` on the
 struct before the write, runs the `BeforeCreate` / `AfterCreate` hooks, and
@@ -61,9 +57,7 @@ endpoint forms.
 between `from` and `to` (exactly like `CreateEdge`); ID set, it updates that
 edge's properties.
 
-```go
---8<-- "examples/edges/edges.go:save-edge-update"
-```
+<<< ../../examples/edges/edges.go#save-edge-update
 
 The update path matches the edge by its ID and label, writes the struct's
 mapped properties, refreshes `last_modified`, and runs the update hooks. It
@@ -79,9 +73,7 @@ package's live test pins.
 vertex. Each takes the same endpoint forms as `CreateEdge` — a GSM vertex
 struct or a raw vertex ID.
 
-```go
---8<-- "examples/edges/edges.go:from-to"
-```
+<<< ../../examples/edges/edges.go#from-to
 
 The anchor also changes where the traversal starts: `From` walks
 `g.V(id).OutE()` and `To` walks `g.V(id).InE()` — the vertex's own adjacency
@@ -106,9 +98,7 @@ topics through their edges, see the
 Combining `From` with `To` matches the edges that leave one vertex and arrive
 at the other — the edges between one specific pair.
 
-```go
---8<-- "examples/edges/edges.go:between-pair"
-```
+<<< ../../examples/edges/edges.go#between-pair
 
 `Take` returns the first matched edge, or the sentinel `gsmtypes.ErrNotFound`
 when the pair has no edge — the same not-found contract as vertex lookups,
@@ -120,9 +110,7 @@ which the live test pins for both the hit and the miss.
 blast radius. Scoping with `From` / `To` limits the delete to the single edge
 between the pair.
 
-```go
---8<-- "examples/edges/edges.go:delete-unsubscribe"
-```
+<<< ../../examples/edges/edges.go#delete-unsubscribe
 
 An edge can also be dropped by its graph ID with raw Gremlin —
 `db.G().E(id).Drop().Iterate()` — which is what the example package's own

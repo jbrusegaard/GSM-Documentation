@@ -19,9 +19,7 @@ stored property keys.
 A vertex model embeds `gsmtypes.Vertex` and tags the fields that map to vertex
 properties:
 
-```go
---8<-- "examples/models/models.go:basic-model"
-```
+<<< ../../examples/models/models.go#basic-model
 
 Three details of that shape are worth calling out:
 
@@ -53,9 +51,7 @@ Every query is scoped to a label. The driver resolves it in a fixed order:
 The default `Label()` on `gsmtypes.Vertex` returns the empty string, so
 embedding it never blocks the snake-case fallback:
 
-```go
---8<-- "examples/models/models.go:custom-label"
-```
+<<< ../../examples/models/models.go#custom-label
 
 `TopicMember` vertices are stored under `member`. `driver.Model[TopicMember]`
 queries and `driver.Create` pick that label up automatically; raw queries name
@@ -67,9 +63,7 @@ their label explicitly instead — see
 Add `,omitempty` to a tag to skip a field while it still holds its zero
 value:
 
-```go
---8<-- "examples/models/models.go:omitempty-model"
-```
+<<< ../../examples/models/models.go#omitempty-model
 
 Creating a `Member` without a `Nickname` writes no `nickname` property at all.
 The live test for this package creates exactly such a member, reads the stored
@@ -105,9 +99,7 @@ together with the `gremlin` tag the first time the type is seen.
 A `gremlinEdge` tag holds the edge label and an optional direction — `out`
 (the default), `in`, or `both`:
 
-```go
---8<-- "examples/models/models.go:edge-tag"
-```
+<<< ../../examples/models/models.go#edge-tag
 
 The field is never stored as a property. It is filled on demand:
 `driver.Model[Topic](db).Preload("Subs")` takes the Go field name and issues
@@ -116,9 +108,7 @@ the edge traversal for you — see [Relations & Preload](relations.md).
 The `gremlinSubTraversal` tag works the other way around: you supply the
 traversal and attach it to the query under the tag's name.
 
-```go
---8<-- "examples/models/models.go:subtraversal-tag"
-```
+<<< ../../examples/models/models.go#subtraversal-tag
 
 `driver.Model[Post](db).AddSubTraversal("comment_count", countTraversal)`
 merges the traversal's result into each row under `comment_count` and loads it

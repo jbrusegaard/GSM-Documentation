@@ -23,9 +23,7 @@ model's label and start it at the right element source: `g.V()` for vertex
 models, `g.E()` for edge models. Every builder method returns the query, so
 steps chain — nothing is sent to the server until you run the query.
 
-```go
---8<-- "examples/queries/queries.go:models"
-```
+<<< ../../examples/queries/queries.go#models
 
 `driver.Model[Person]` therefore queries vertices labeled `person`, and
 `driver.Edge[SubscribesTo]` queries edges labeled `subscribes_to`.
@@ -35,9 +33,7 @@ steps chain — nothing is sent to the server until you run the query.
 `Where` adds a condition: a gremlin property name, a comparator operator, and
 a value.
 
-```go
---8<-- "examples/queries/queries.go:where-eq"
-```
+<<< ../../examples/queries/queries.go#where-eq
 
 The `comparator` package supplies the operators — `EQ`, `NEQ`, `GT`, `GTE`,
 `LT`, `LTE`, `IN`, `CONTAINS`, and `WITHOUT` — and each maps onto its
@@ -53,17 +49,13 @@ representation of a custom-serialized property.
 Chained conditions are combined with AND — a result must satisfy every
 `Where` on the query:
 
-```go
---8<-- "examples/queries/queries.go:where-chain"
-```
+<<< ../../examples/queries/queries.go#where-chain
 
 For anything the comparator operators do not cover, `WhereTraversal`
 attaches a raw Gremlin step instead. The traversal is not interpreted by the
 driver; it is appended to the query verbatim as a `where(...)` step.
 
-```go
---8<-- "examples/queries/queries.go:where-traversal"
-```
+<<< ../../examples/queries/queries.go#where-traversal
 
 > **Forward-looking (not v0.6.5 behavior):** raw queries also expose
 > `Has(key, value)` — see
@@ -80,9 +72,7 @@ By default a model query fetches every property the model's schema knows
 about. `Select` replaces that fetch list with the fields you name; the
 vertex ID is always included.
 
-```go
---8<-- "examples/queries/queries.go:select"
-```
+<<< ../../examples/queries/queries.go#select
 
 Fields that are not fetched never leave the server, so they stay at their
 zero values on the loaded structs.
@@ -102,17 +92,13 @@ Every query is scoped to one label by default. `Labels` replaces it —
 including a label set by the model's `Label()` method — and accepts several
 labels, so one query can read vertices stored under different labels.
 
-```go
---8<-- "examples/queries/queries.go:labels"
-```
+<<< ../../examples/queries/queries.go#labels
 
 ## Deduplicating
 
 `Dedup` collapses repeated results, keeping one row per distinct vertex:
 
-```go
---8<-- "examples/queries/queries.go:dedup"
-```
+<<< ../../examples/queries/queries.go#dedup
 
 Vertex lookups by ID can surface the same vertex more than once — passing
 the same ID twice is enough — and the live test shows the difference: the
@@ -125,15 +111,11 @@ row per vertex.
 A query carries a single ordering; a second `OrderBy` call replaces the
 first and logs a warning.
 
-```go
---8<-- "examples/queries/queries.go:order-by"
-```
+<<< ../../examples/queries/queries.go#order-by
 
 `Limit` caps how many results come back:
 
-```go
---8<-- "examples/queries/queries.go:limit"
-```
+<<< ../../examples/queries/queries.go#limit
 
 `Offset` skips results, and `Range` slices the result stream — the lower
 bound is inclusive, the upper bound exclusive, so `Range(1, 3)` returns
@@ -143,9 +125,7 @@ offset! It will be ignored." and drops the range rather than combining the
 two. The live test pins this. For skip-and-take paging, use `Offset` with
 `Limit`.
 
-```go
---8<-- "examples/queries/queries.go:offset-range"
-```
+<<< ../../examples/queries/queries.go#offset-range
 
 The steps are applied in a fixed order — ordering, then offset, then limit,
 then range — and `Count` counts the stream those steps produce, not the
@@ -154,9 +134,7 @@ matches; the same holds for `Offset` and `Range`. The live test pins this.
 
 ## Running a query
 
-```go
---8<-- "examples/queries/queries.go:find-take-count"
-```
+<<< ../../examples/queries/queries.go#find-take-count
 
 - `Find` executes the query and returns **all** matching results. Each
   loaded row also runs the model's `AfterFind` hook — see
@@ -175,16 +153,12 @@ matches; the same holds for `Offset` and `Range`. The live test pins this.
 instead of scanning the label for a matching property, which is the
 optimized path for a known ID; a miss returns `gsmtypes.ErrNotFound`.
 
-```go
---8<-- "examples/queries/queries.go:id-lookup"
-```
+<<< ../../examples/queries/queries.go#id-lookup
 
 `IDs` narrows a query to a set of graph IDs the same way — the traversal
 starts at exactly those vertices — and accumulates across calls.
 
-```go
---8<-- "examples/queries/queries.go:ids-filter"
-```
+<<< ../../examples/queries/queries.go#ids-filter
 
 Graph IDs and ID generators are covered by the
 [IDs](../guides/ids.md) guide.
@@ -196,9 +170,7 @@ by a stored property — the field is never written back as one. `AddSubTraversa
 attaches the traversal to the query under the tag's name, and it runs once
 per result row, with its value merged into that row.
 
-```go
---8<-- "examples/queries/queries.go:sub-traversal"
-```
+<<< ../../examples/queries/queries.go#sub-traversal
 
 The key you pass must match the `gremlinSubTraversal` tag on the field.
 `AddSubTraversals` attaches several traversals at once from a map with the
@@ -211,9 +183,7 @@ A scope is a plain function that receives the query, applies steps, and
 returns the query — the unit of reusable query logic. `QueryScope[T]` is
 that function type, and `Scopes` applies scopes in order.
 
-```go
---8<-- "examples/queries/queries.go:scopes"
-```
+<<< ../../examples/queries/queries.go#scopes
 
 Nil scopes — and scopes that return nil — are ignored, so one bad scope
 cannot drop the rest of the chain; the live test asserts this.
@@ -227,9 +197,7 @@ conversion — and floats render as their shortest round-trip decimal. The
 exception is `byte`, which converts as a character: `byte('A')` loads as
 `"A"`.
 
-```go
---8<-- "examples/queries/queries.go:age-view"
-```
+<<< ../../examples/queries/queries.go#age-view
 
 The reverse is deliberately not silent: a string property loaded into an
 integer field leaves the field at its zero value rather than parsing the

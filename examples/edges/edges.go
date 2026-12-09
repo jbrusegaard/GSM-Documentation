@@ -8,7 +8,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gsmtypes"
 )
 
-// --8<-- [start:edge-model]
+// #region edge-model
 // Person and Topic are the endpoint vertex models: the embedded
 // gsmtypes.Vertex supplies the ID and timestamps, and the gremlin tags map
 // the other fields to vertex properties.
@@ -32,9 +32,9 @@ type SubscribesTo struct {
 	Weight float64 `gremlin:"weight"`
 }
 
-// --8<-- [end:edge-model]
+// #endregion edge-model
 
-// --8<-- [start:create-edge]
+// #region create-edge
 // CreateSubscription attaches a new edge between two existing vertices,
 // passing the GSM endpoint structs: the driver reads each vertex's graph ID
 // off the struct and the generated edge ID is written back to the edge.
@@ -56,9 +56,9 @@ func CreateSubscriptionByID(db *driver.GremlinDriver, personID, topicID any) (Su
 	return sub, nil
 }
 
-// --8<-- [end:create-edge]
+// #endregion create-edge
 
-// --8<-- [start:save-edge-update]
+// #region save-edge-update
 // SaveSubscription stores sub with driver.SaveEdge, which branches on the
 // edge ID: with no ID yet it creates a new edge between from and to; with
 // the ID set it updates that edge's properties. The update path matches the
@@ -70,9 +70,9 @@ func SaveSubscription(db *driver.GremlinDriver, sub *SubscribesTo, from, to any)
 	return driver.SaveEdge(db, sub, from, to)
 }
 
-// --8<-- [end:save-edge-update]
+// #endregion save-edge-update
 
-// --8<-- [start:from-to]
+// #region from-to
 // FromSubscriptions returns the edges leaving a person: From starts the
 // traversal at the vertex (g.V(id).OutE()) instead of scanning every edge,
 // so it is also the fast way to list one vertex's edges. The vertex may be
@@ -87,9 +87,9 @@ func ToSubscriptions(db *driver.GremlinDriver, topic *Topic) ([]SubscribesTo, er
 	return driver.Edge[SubscribesTo](db).To(topic).Find()
 }
 
-// --8<-- [end:from-to]
+// #endregion from-to
 
-// --8<-- [start:between-pair]
+// #region between-pair
 // SubscriptionBetween returns the single edge between a person and a topic:
 // combining From with To matches edges leaving one vertex and arriving at
 // the other. Take returns the first result, or the sentinel
@@ -98,9 +98,9 @@ func SubscriptionBetween(db *driver.GremlinDriver, person *Person, topic *Topic)
 	return driver.Edge[SubscribesTo](db).From(person).To(topic).Take()
 }
 
-// --8<-- [end:between-pair]
+// #endregion between-pair
 
-// --8<-- [start:delete-unsubscribe]
+// #region delete-unsubscribe
 // Unsubscribe deletes the subscription between a person and a topic:
 // Query.Delete drops every edge the query matches, and the From/To
 // conditions scope it to the single edge between the pair.
@@ -108,4 +108,4 @@ func Unsubscribe(db *driver.GremlinDriver, person *Person, topic *Topic) error {
 	return driver.Edge[SubscribesTo](db).From(person).To(topic).Delete()
 }
 
-// --8<-- [end:delete-unsubscribe]
+// #endregion delete-unsubscribe

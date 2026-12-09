@@ -34,9 +34,7 @@ Embedding `gsmtypes.Vertex` or `gsmtypes.Edge` supplies all of these methods,
 so this check only bites models that hand-roll the interface — or that
 pointer-embed it:
 
-```go
---8<-- "examples/interfaces/interfaces.go:pointer-embed"
-```
+<<< ../../examples/interfaces/interfaces.go#pointer-embed
 
 `PointerPerson` compiles and even passes the `VertexType` check — methods
 promoted from the embedded pointer satisfy it at the type level — but the
@@ -62,9 +60,7 @@ A model implements `gsmtypes.CustomLabelType` by declaring a single
 `Label() string` method. A non-empty return wins over the snake-cased struct
 name; an empty one falls back to it:
 
-```go
---8<-- "examples/interfaces/interfaces.go:custom-label-iface"
-```
+<<< ../../examples/interfaces/interfaces.go#custom-label-iface
 
 `User` vertices are stored under `user`, and every query for the model is
 scoped to that label. Both receiver forms work — the driver checks the
@@ -81,9 +77,7 @@ stored natively (a map, a nested struct, …) implements
 written, and `gsmtypes.DeserializerType` to convert the stored value back
 when results are loaded. A JSON-backed map alias is the classic pair:
 
-```go
---8<-- "examples/interfaces/interfaces.go:serializer-type"
-```
+<<< ../../examples/interfaces/interfaces.go#serializer-type
 
 Detection happens on the field's type, and the driver applies the pair
 wherever a value crosses the wire:
@@ -99,9 +93,7 @@ wherever a value crosses the wire:
 
 The full cycle, with the same model the live test uses:
 
-```go
---8<-- "examples/interfaces/interfaces.go:serializer-roundtrip"
-```
+<<< ../../examples/interfaces/interfaces.go#serializer-roundtrip
 
 `RoundTripServer` creates the vertex — the `attributes` property is stored
 as the JSON string `{"env":"prod"}` — then reads it back by ID, and the
@@ -147,9 +139,7 @@ rename would still store `last_modified` — alongside a zero `updated_at` —
 on every create and save. Redirect the stamp into your custom field and the
 embedded field stays zero, which the write path skips:
 
-```go
---8<-- "examples/interfaces/interfaces.go:lastmodified-iface"
-```
+<<< ../../examples/interfaces/interfaces.go#lastmodified-iface
 
 `Post` vertices are created and saved with `updated_at` stamped and no
 `last_modified` property at all. The live test creates a `Post` and
@@ -162,9 +152,7 @@ the model — unless the model implements
 `gsmtypes.UnmappedPropertiesType`. After loading, the driver hands every
 such leftover property to `SetUnmappedProperties`:
 
-```go
---8<-- "examples/interfaces/interfaces.go:unmapped-iface"
-```
+<<< ../../examples/interfaces/interfaces.go#unmapped-iface
 
 A few details of the contract:
 

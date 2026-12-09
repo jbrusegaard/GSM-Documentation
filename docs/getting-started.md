@@ -32,9 +32,7 @@ model support types live in `gsmtypes` and comparison operators in
 A driver is opened against a Gremlin server's WebSocket endpoint. The driver
 appends the `/gremlin` path itself, so you pass the bare `ws://` URL:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:connect"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#connect
 
 `driver.Open` takes an optional `driver.Config` for things like authentication,
 connection tuning, and custom ID generators; with no configuration it defaults
@@ -47,9 +45,7 @@ A model is a Go struct that embeds `gsmtypes.Vertex`. The embedded struct
 supplies the vertex `ID` and the `created_at` / `last_modified` timestamps,
 and the `gremlin` tags map the remaining fields to vertex properties:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:model"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#model
 
 You do not need to register the model anywhere. The driver reads the struct
 tags the first time it is used: queries for `Person` are scoped to that
@@ -63,9 +59,7 @@ are read from or written to the graph.
 ID, and `Create` sets it on your struct, so the returned value is ready to
 keep or drop later:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:create-person"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#create-person
 
 ## Find
 
@@ -74,9 +68,7 @@ are added with `Where`, using operators from the `comparator` package, and a
 query is finished with a terminal call such as `Take` (the first match) or
 `Find` (all matches):
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:find-person"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#find-person
 
 `Take` returns the `gsmtypes.ErrNotFound` sentinel when nothing matches, so
 "missing" is distinguishable from a failed query with a plain `errors.Is`
@@ -85,9 +77,7 @@ check.
 Multiple conditions chain, and results can be ordered with `OrderBy` —
 `driver.Asc` and `driver.Desc` set the direction:
 
-```go
---8<-- "examples/gettingstarted/gettingstarted.go:list-people"
-```
+<<< ../examples/gettingstarted/gettingstarted.go#list-people
 
 ## Run it locally
 

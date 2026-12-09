@@ -7,7 +7,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gsmtypes"
 )
 
-// --8<-- [start:basic-model]
+// #region basic-model
 // Person is a vertex model: the embedded gsmtypes.Vertex supplies the ID and
 // timestamp fields, and the gremlin tags map the other fields to vertex
 // properties.
@@ -17,9 +17,9 @@ type Person struct {
 	Email string `gremlin:"email"`
 }
 
-// --8<-- [end:basic-model]
+// #endregion basic-model
 
-// --8<-- [start:omitempty-model]
+// #region omitempty-model
 // Member adds an optional field to the basic model: a field tagged
 // omitempty that still holds its zero value is left out of the stored
 // vertex entirely.
@@ -30,9 +30,9 @@ type Member struct {
 	Nickname string `gremlin:"nickname,omitempty"`
 }
 
-// --8<-- [end:omitempty-model]
+// #endregion omitempty-model
 
-// --8<-- [start:custom-label]
+// #region custom-label
 // TopicMember stores its vertices under a custom label instead of the
 // snake-cased struct name "topic_member".
 type TopicMember struct {
@@ -45,9 +45,9 @@ type TopicMember struct {
 // struct name.
 func (TopicMember) Label() string { return "member" }
 
-// --8<-- [end:custom-label]
+// #endregion custom-label
 
-// --8<-- [start:edge-tag]
+// #region edge-tag
 // A gremlinEdge field declares a relationship instead of a property. The tag
 // holds the edge label and an optional direction: "out" (the default), "in",
 // or "both". Topic reaches the people subscribed to it over incoming
@@ -58,9 +58,9 @@ type Topic struct {
 	Subs  []Person `gremlinEdge:"subscribes_to,in"`
 }
 
-// --8<-- [end:edge-tag]
+// #endregion edge-tag
 
-// --8<-- [start:subtraversal-tag]
+// #region subtraversal-tag
 // A gremlinSubTraversal field is filled by a custom traversal that the query
 // attaches under the tag name; the field is not stored as a property.
 type Post struct {
@@ -69,4 +69,4 @@ type Post struct {
 	CommentCount int    `gremlinSubTraversal:"comment_count"`
 }
 
-// --8<-- [end:subtraversal-tag]
+// #endregion subtraversal-tag

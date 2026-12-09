@@ -21,9 +21,7 @@ caveats called out below.
 struct carries the server-assigned graph ID, and the driver stamps
 `created_at` and `last_modified` before the write.
 
-```go
---8<-- "examples/writes/writes.go:create"
-```
+<<< ../../examples/writes/writes.go#create
 
 A custom ID you set on the struct before `Create` is ignored: the driver
 drops the `id` field from the write, and only the `IDGenerator` configured on
@@ -39,9 +37,7 @@ Slice fields need care on this path — see
 `driver.Save` is the branch on the graph ID: no ID yet, it creates the vertex
 (and assigns the ID); ID set, it updates that vertex in place.
 
-```go
---8<-- "examples/writes/writes.go:save-create-vs-update"
-```
+<<< ../../examples/writes/writes.go#save-create-vs-update
 
 The update path writes **every** mapped field of the struct, including zero
 values — a zero `Age` overwrites the stored value rather than being skipped.
@@ -59,13 +55,9 @@ named properties on every vertex the query matches — every other property on
 the vertex is left untouched — and refresh `last_modified` as part of the
 same traversal.
 
-```go
---8<-- "examples/writes/writes.go:update-single"
-```
+<<< ../../examples/writes/writes.go#update-single
 
-```go
---8<-- "examples/writes/writes.go:updates-map"
-```
+<<< ../../examples/writes/writes.go#updates-map
 
 Keys must match the model's `gremlin` tags. Validation happens up front: if
 any key is unknown — or is `id` — the call fails with an error naming the key
@@ -119,13 +111,9 @@ names in one traversal. Every other property is left untouched. Names are
 validated up front like update keys: an unknown name or `id` fails the call
 and removes nothing.
 
-```go
---8<-- "examples/writes/writes.go:remove-property"
-```
+<<< ../../examples/writes/writes.go#remove-property
 
-```go
---8<-- "examples/writes/writes.go:remove-properties"
-```
+<<< ../../examples/writes/writes.go#remove-properties
 
 Updating with nil is removal-adjacent but not the same mechanism. Passing nil
 to `Update` takes two different paths depending on the field: a nil slice
@@ -142,9 +130,7 @@ the backend's.
 `Query.Delete` drops every element the query matches. The conditions are the
 blast radius: `Delete` on a query with no `Where` drops the entire label.
 
-```go
---8<-- "examples/writes/writes.go:delete"
-```
+<<< ../../examples/writes/writes.go#delete
 
 ## Last-modified tracking
 

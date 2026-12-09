@@ -10,7 +10,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gsmtypes"
 )
 
-// --8<-- [start:models]
+// #region models
 // Person is the vertex model the examples query: the embedded
 // gsmtypes.Vertex supplies the ID and timestamps, and the gremlin tags map
 // the other fields to vertex properties.
@@ -34,9 +34,9 @@ type SubscribesTo struct {
 	Weight float64 `gremlin:"weight"`
 }
 
-// --8<-- [end:models]
+// #endregion models
 
-// --8<-- [start:where-eq]
+// #region where-eq
 // FindByName returns the single person whose name matches exactly. Where
 // takes a gremlin property name, a comparator operator, and a value.
 func FindByName(db *driver.GremlinDriver, name string) (Person, error) {
@@ -45,9 +45,9 @@ func FindByName(db *driver.GremlinDriver, name string) (Person, error) {
 		Take()
 }
 
-// --8<-- [end:where-eq]
+// #endregion where-eq
 
-// --8<-- [start:where-chain]
+// #region where-chain
 // AdultsNamed returns the people matching every condition — chained Where
 // calls are combined with AND.
 func AdultsNamed(db *driver.GremlinDriver, name string, minAge int) ([]Person, error) {
@@ -57,9 +57,9 @@ func AdultsNamed(db *driver.GremlinDriver, name string, minAge int) ([]Person, e
 		Find()
 }
 
-// --8<-- [end:where-chain]
+// #endregion where-chain
 
-// --8<-- [start:where-traversal]
+// #region where-traversal
 // PeopleBetweenAge filters with a raw Gremlin step instead of a comparator:
 // WhereTraversal attaches any anonymous traversal to the query, here a
 // has(age, between) step that restricts the age to a range.
@@ -69,9 +69,9 @@ func PeopleBetweenAge(db *driver.GremlinDriver, low, high int) ([]Person, error)
 		Find()
 }
 
-// --8<-- [end:where-traversal]
+// #endregion where-traversal
 
-// --8<-- [start:select]
+// #region select
 // ListNames fetches only each person's ID and name. Select replaces the
 // model's default fetch list; the vertex ID is always included, and fields
 // that are not fetched stay at their zero values.
@@ -81,9 +81,9 @@ func ListNames(db *driver.GremlinDriver) ([]Person, error) {
 		Find()
 }
 
-// --8<-- [end:select]
+// #endregion select
 
-// --8<-- [start:labels]
+// #region labels
 // PeopleUnderLabel lists vertices under an explicit label. Labels replaces
 // the model's default label and accepts several labels, so one query can
 // read vertices stored under different labels at once.
@@ -93,9 +93,9 @@ func PeopleUnderLabel(db *driver.GremlinDriver, labels ...string) ([]Person, err
 		Find()
 }
 
-// --8<-- [end:labels]
+// #endregion labels
 
-// --8<-- [start:dedup]
+// #region dedup
 // UniquePeople starts the traversal at the given graph IDs and collapses
 // repeated results, so each vertex appears once even if its ID was passed
 // more than once.
@@ -106,9 +106,9 @@ func UniquePeople(db *driver.GremlinDriver, ids ...any) ([]Person, error) {
 		Find()
 }
 
-// --8<-- [end:dedup]
+// #endregion dedup
 
-// --8<-- [start:limit]
+// #region limit
 // Youngest returns the n youngest people: OrderBy fixes the order, and
 // Limit caps how many results come back.
 func Youngest(db *driver.GremlinDriver, n int) ([]Person, error) {
@@ -118,9 +118,9 @@ func Youngest(db *driver.GremlinDriver, n int) ([]Person, error) {
 		Find()
 }
 
-// --8<-- [end:limit]
+// #endregion limit
 
-// --8<-- [start:offset-range]
+// #region offset-range
 // Page returns one page of people sorted by age: Offset skips the first
 // "offset" results and Limit takes at most "size" more.
 func Page(db *driver.GremlinDriver, offset, size int) ([]Person, error) {
@@ -142,9 +142,9 @@ func MiddleAges(db *driver.GremlinDriver) ([]Person, error) {
 		Find()
 }
 
-// --8<-- [end:offset-range]
+// #endregion offset-range
 
-// --8<-- [start:order-by]
+// #region order-by
 // ByAgeDesc lists people oldest first. OrderBy takes a gremlin property
 // name and driver.Asc or driver.Desc; a second OrderBy call replaces the
 // first and logs a warning.
@@ -154,9 +154,9 @@ func ByAgeDesc(db *driver.GremlinDriver) ([]Person, error) {
 		Find()
 }
 
-// --8<-- [end:order-by]
+// #endregion order-by
 
-// --8<-- [start:find-take-count]
+// #region find-take-count
 // ListPeople returns every matching person.
 func ListPeople(db *driver.GremlinDriver) ([]Person, error) {
 	return driver.Model[Person](db).Find()
@@ -176,9 +176,9 @@ func CountPeople(db *driver.GremlinDriver) (int, error) {
 	return driver.Model[Person](db).Count()
 }
 
-// --8<-- [end:find-take-count]
+// #endregion find-take-count
 
-// --8<-- [start:id-lookup]
+// #region id-lookup
 // PersonByID loads one vertex by its graph ID: the traversal starts at that
 // ID instead of scanning the label by a property. A miss returns the
 // sentinel gsmtypes.ErrNotFound.
@@ -186,9 +186,9 @@ func PersonByID(db *driver.GremlinDriver, id any) (Person, error) {
 	return driver.Model[Person](db).ID(id)
 }
 
-// --8<-- [end:id-lookup]
+// #endregion id-lookup
 
-// --8<-- [start:ids-filter]
+// #region ids-filter
 // PeopleWithIDs narrows the query to the given graph IDs: the traversal
 // starts at exactly those vertices instead of scanning the label. IDs
 // accumulates across calls.
@@ -196,9 +196,9 @@ func PeopleWithIDs(db *driver.GremlinDriver, ids ...any) ([]Person, error) {
 	return driver.Model[Person](db).IDs(ids...).Find()
 }
 
-// --8<-- [end:ids-filter]
+// #endregion ids-filter
 
-// --8<-- [start:sub-traversal]
+// #region sub-traversal
 // PersonWithTopics reads the same "person" vertices as Person, plus a
 // TopicCount field that a query fills with a traversal of its own. The
 // gremlinSubTraversal tag names the traversal; the field is never stored
@@ -221,9 +221,9 @@ func CountSubscribedTopics(db *driver.GremlinDriver) ([]PersonWithTopics, error)
 		Find()
 }
 
-// --8<-- [end:sub-traversal]
+// #endregion sub-traversal
 
-// --8<-- [start:scopes]
+// #region scopes
 // adultOnly is a scope: it receives the query, applies steps, and returns
 // the query so scopes compose.
 func adultOnly(q *driver.Query[Person]) *driver.Query[Person] {
@@ -244,9 +244,9 @@ func AdultsUnder(db *driver.GremlinDriver, maxAge int) ([]Person, error) {
 		Find()
 }
 
-// --8<-- [end:scopes]
+// #endregion scopes
 
-// --8<-- [start:age-view]
+// #region age-view
 // PersonAgeView reads the same "person" vertices as Person with Age typed
 // as a string: the stored integer loads as its decimal text ("28"), never
 // as Go's rune conversion.
@@ -264,4 +264,4 @@ func AgeViews(db *driver.GremlinDriver) ([]PersonAgeView, error) {
 	return driver.Model[PersonAgeView](db).Find()
 }
 
-// --8<-- [end:age-view]
+// #endregion age-view

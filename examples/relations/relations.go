@@ -9,7 +9,7 @@ import (
 	"github.com/jbrusegaard/graph-struct-manager/gsmtypes"
 )
 
-// --8<-- [start:edge-tag]
+// #region edge-tag
 // The gremlinEdge tag declares a relation to another GSM vertex struct: the
 // tag value is the edge label, and an optional direction follows after a
 // comma — "out" (the default), "in", or "both". Relation fields are not
@@ -46,9 +46,9 @@ type SubscribesTo struct {
 	Weight float64 `gremlin:"weight"`
 }
 
-// --8<-- [end:edge-tag]
+// #endregion edge-tag
 
-// --8<-- [start:preload-slice]
+// #region preload-slice
 // PeopleWithTopics loads every person together with their subscribed topics.
 // Preload takes Go struct field names, not gremlin property names, and adds
 // the relation's subtraversal to the query; nothing is sent until a query is
@@ -58,9 +58,9 @@ func PeopleWithTopics(db *driver.GremlinDriver) ([]Person, error) {
 	return driver.Model[Person](db).Preload("Topics").Find()
 }
 
-// --8<-- [end:preload-slice]
+// #endregion preload-slice
 
-// --8<-- [start:preload-nested]
+// #region preload-nested
 // PeopleWithTopicsAndPosts uses a dot separated path to load relations of
 // relations: intermediate levels are preloaded implicitly, and each loaded
 // topic gets its own Posts slice. Each level of the path runs once per
@@ -70,9 +70,9 @@ func PeopleWithTopicsAndPosts(db *driver.GremlinDriver) ([]Person, error) {
 	return driver.Model[Person](db).Preload("Topics.Posts").Find()
 }
 
-// --8<-- [end:preload-nested]
+// #endregion preload-nested
 
-// --8<-- [start:preload-in-direction]
+// #region preload-in-direction
 // TopicSubscribers loads a topic with the people subscribed to it: the
 // gremlinEdge tag's "in" direction walks the "subscribes_to" edges arriving
 // at the topic. Preload works with Find, Take, and ID alike.
@@ -80,9 +80,9 @@ func TopicSubscribers(db *driver.GremlinDriver, topicID any) (Topic, error) {
 	return driver.Model[Topic](db).Preload("Subscribers").ID(topicID)
 }
 
-// --8<-- [end:preload-in-direction]
+// #endregion preload-in-direction
 
-// --8<-- [start:preload-dedup]
+// #region preload-dedup
 // TopicsDeduped loads a person's topics with PreloadDedup, which removes
 // duplicate related vertices from the loaded slice, deduplicated by vertex
 // identity. It matters when a relationship can reach the same vertex through
@@ -93,4 +93,4 @@ func TopicsDeduped(db *driver.GremlinDriver, personID any) (Person, error) {
 	return driver.Model[Person](db).PreloadDedup("Topics").ID(personID)
 }
 
-// --8<-- [end:preload-dedup]
+// #endregion preload-dedup
