@@ -16,6 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+        with:
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -34,10 +36,9 @@ jobs:
       - name: Check no root-absolute links (project Pages base)
         run: |
           # VitePress emits root-absolute but base-prefixed links in its
-          # theme output, so flag only root-absolute links that LACK the
-          # base prefix; the --exclude keeps 404.html (intentionally
-          # base-prefixed) out of the scan.
-          if grep -rqE --include='*.html' --exclude=404.html '(href|src)="/([^g"]|g[^r]|gr[^a]|gra[^p]|grap[^h])' docs/.vitepress/dist/; then
+          # theme output, so: extract every root-absolute href/src value,
+          # exempt those carrying the base prefix, and fail on any residual.
+          if grep -rhoE --include='*.html' '(href|src)="/[^"]*"' docs/.vitepress/dist/ | grep -v '="/graph-struct-manager-docs' | grep -q .; then
             echo "root-absolute links break /graph-struct-manager-docs/ base"; exit 1
           fi
       - uses: actions/configure-pages@v5
