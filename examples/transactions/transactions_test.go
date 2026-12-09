@@ -11,9 +11,9 @@ import (
 )
 
 // The tests use the canonical labels (person / topic / subscribes_to) and
-// stay isolated by scoping every read to the vertex and edge IDs the test
-// itself created; the live suite runs with -p 1, so no other package's data
-// is in flight.
+// stay isolated: reads are scoped to IDs or labels the test itself created,
+// with each read's scope noted inline; the live suite runs with -p 1, so no
+// other package's data is in flight.
 
 // dropVertex registers cleanup that drops the vertex by ID. A nil ID is a
 // no-op: it covers the failure paths where the driver never assigned one.

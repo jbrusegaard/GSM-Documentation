@@ -27,9 +27,10 @@ type Person struct {
 	DisplayName string
 }
 
-// Topic and SubscribesTo are the same models the Relations page uses: the
-// transaction example links a person to a topic with a weighted
-// "subscribes_to" edge.
+// Topic and SubscribesTo carry the Relations page's "subscribes_to" domain:
+// SubscribesTo is the same weighted edge model, and Topic is reduced to the
+// fields the transaction example needs — the transaction links a person to
+// the "graphs" topic with a weighted "subscribes_to" edge.
 type Topic struct {
 	gsmtypes.Vertex
 	Title string `gremlin:"title"`

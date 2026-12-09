@@ -16,11 +16,16 @@ against a Gremlin server and pin the documented behavior.
 
 Transaction support is a property of the backing graph, not of the driver:
 `Begin` and `Transaction` only work when the server's graph is
-transaction-capable. A plain `TinkerGraph` is not; `TinkerTransactionGraph`
-(TinkerPop 3.7+), JanusGraph, and Neptune are. The dev server the documentation
-repository's `docker-compose.yml` starts is configured with
-`TinkerTransactionGraph`, so everything on this page — including the rollback
-assertions — has been verified live against it.
+transaction-capable. According to the driver's documentation, a plain
+`TinkerGraph` does not support transactions; `TinkerTransactionGraph`
+(TinkerPop 3.7+), JanusGraph, and Neptune do. The dev server the
+documentation repository's `docker-compose.yml` starts is configured with
+`TinkerTransactionGraph`, so this page's transaction behaviors — commits,
+error and panic rollbacks, manual `Begin`/`Commit`, and the sentinel and
+`InTransaction()` rules — and its hook examples have all been verified live
+against it. Which code paths run which hooks — the update path, the query
+builder's `Update`/`Updates`, edge operations — is verified against the
+driver source instead.
 
 ## The models
 
