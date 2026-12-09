@@ -176,7 +176,7 @@ func rawCount(t *testing.T, tr *gremlingo.GraphTraversal) int {
 // Gremlin traversal from the page's fence and the GSM chain from the page's
 // region run against the same seeded data and return the same results —
 // the same result IDs for the vertex patterns, and the same count for
-// pattern 6, which counts the label scan.
+// pattern 6, which counts the people.
 func TestPatternsMatchRaw(t *testing.T) {
 	db := testdb.OpenTestDB(t)
 	data := seed(t, db)

@@ -34,7 +34,9 @@ type Member struct {
 
 // #region custom-label
 // TopicMember stores its vertices under a custom label instead of the
-// snake-cased struct name "topic_member".
+// snake-cased struct name "topic_member". The custom label deliberately
+// collides with Member's default "member" label — don't mix the two in one
+// graph.
 type TopicMember struct {
 	gsmtypes.Vertex
 	Role string `gremlin:"role"`

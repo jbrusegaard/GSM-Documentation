@@ -54,6 +54,11 @@ gh run watch <id>
 
 Replace `<id>` with the run ID of the "Deploy docs" run.
 
+If the first run's deploy job fails (pushed before the Pages
+`build_type=workflow` switch took effect), run the `gh api` switch from step 3
+again and then `gh run rerun <id>` — self-resolving in practice, but worth
+doing at this gate.
+
 ## 5. Verify the live site
 
 Open <https://jbrusegaard.github.io/graph-struct-manager-docs/> and check:
@@ -61,7 +66,7 @@ Open <https://jbrusegaard.github.io/graph-struct-manager-docs/> and check:
 - local search finds "Gremlin to GSM" (the search index works),
 - the dark-mode toggle switches palettes,
 - sidebar navigation and section links resolve (no 404s),
-- code-group tabs render and switch (once the conversion guide page lands),
+- code-group tabs render and switch,
 - code blocks show copy buttons and copy correctly,
 - the URL path is `/graph-struct-manager-docs/` and the home page's CTA
   buttons resolve.

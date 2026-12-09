@@ -339,6 +339,12 @@ func TestRawNextKeepsMultiValuedOn374(t *testing.T) {
 }
 
 func TestCustomLoggerCapture(t *testing.T) {
+	// This test opens its own capture-logger drivers, so it uses the local
+	// two-line skip gate instead of testdb.OpenTestDB.
+	if os.Getenv("GSM_LIVE") != "1" {
+		t.Skip("set GSM_LIVE=1 and docker compose up -d")
+	}
+
 	// With GSM_DEBUG on, every query the driver runs also lands in the
 	// logger — the assertions below check both kinds of line.
 	t.Setenv("GSM_DEBUG", "true")
@@ -374,6 +380,12 @@ func TestCustomLoggerCapture(t *testing.T) {
 }
 
 func TestGSMDebugLogsRunningQuery(t *testing.T) {
+	// Local two-line skip gate: this test opens its own capture-logger
+	// drivers rather than using testdb.OpenTestDB.
+	if os.Getenv("GSM_LIVE") != "1" {
+		t.Skip("set GSM_LIVE=1 and docker compose up -d")
+	}
+
 	// Hermetic against an ambient GSM_DEBUG=true: the empty value fails the
 	// == "true" check, so the quiet driver below is quiet by construction.
 	t.Setenv("GSM_DEBUG", "")

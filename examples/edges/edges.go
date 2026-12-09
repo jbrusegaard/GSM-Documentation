@@ -90,7 +90,7 @@ func ToSubscriptions(db *driver.GremlinDriver, topic *Topic) ([]SubscribesTo, er
 // #endregion from-to
 
 // #region between-pair
-// SubscriptionBetween returns the single edge between a person and a topic:
+// SubscriptionBetween returns the first edge between a person and a topic:
 // combining From with To matches edges leaving one vertex and arriving at
 // the other. Take returns the first result, or the sentinel
 // gsmtypes.ErrNotFound when the pair has no edge.

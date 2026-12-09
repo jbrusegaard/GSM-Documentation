@@ -19,7 +19,8 @@ caveats called out below.
 
 `driver.Create` always adds a new vertex — it never updates. On success the
 struct carries the server-assigned graph ID, and the driver stamps
-`created_at` and `last_modified` before the write.
+`created_at` — plus `last_modified` when tracking is on (see
+[Last-modified tracking](#last-modified-tracking) below) — before the write.
 
 <<< ../../examples/writes/writes.go#create
 
@@ -43,7 +44,9 @@ The update path writes **every** mapped field of the struct, including zero
 values — a zero `Age` overwrites the stored value rather than being skipped.
 Two exceptions: fields tagged `omitempty` whose value is zero, and unset
 (nil) pointer fields, are left out of the write. The path also refreshes
-`last_modified` and runs the update hooks.
+`last_modified` (when tracking is on — see
+[Last-modified tracking](#last-modified-tracking) below) and runs the update
+hooks.
 
 That whole-struct write is the difference from the targeted updates below:
 `Update` / `Updates` touch only the properties you name.

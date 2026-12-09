@@ -56,7 +56,9 @@ embedding it never blocks the snake-case fallback:
 `TopicMember` vertices are stored under `member`. `driver.Model[TopicMember]`
 queries and `driver.Create` pick that label up automatically; raw queries name
 their label explicitly instead — see
-[Raw Gremlin & Debugging](raw-and-debugging.md).
+[Raw Gremlin & Debugging](raw-and-debugging.md). Note that
+`TopicMember`'s custom label deliberately collides with `Member`'s default
+`member` label on this page — don't mix the two in one graph.
 
 ## omitempty
 
