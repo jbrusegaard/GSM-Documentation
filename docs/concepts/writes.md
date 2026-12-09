@@ -10,7 +10,7 @@ refreshed.
 Every Go example on this page is embedded from source that compiles against
 the published module — the site documents **v0.6.5** — and the sources live in
 the [`examples/writes`
-directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/writes)
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/writes)
 of the documentation repository. The package's live tests run every example
 against a Gremlin server and pin the documented behavior, including the
 caveats called out below.

@@ -10,7 +10,7 @@ and how to hand the driver your own logger.
 Every Go example on this page is embedded from source that compiles against
 the published module — the site documents **v0.6.5** — and the sources live
 in the [`examples/raw`
-directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/raw)
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/raw)
 of the documentation repository. The package's live tests run every example
 against a Gremlin server and pin the behaviors they cover; statements the
 tests do not pin are verified against the published v0.6.5 source.

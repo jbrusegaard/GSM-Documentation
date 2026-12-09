@@ -9,7 +9,7 @@ GSM code that does the same job.
 Every Go example on this page is embedded from source that compiles against
 the published module — the site documents **v0.6.5** — and the sources live
 in the [`examples/gremling2gsm`
-directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/gremling2gsm)
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/gremling2gsm)
 of the documentation repository. The package's live tests are the bridge
 between the two tabs: each raw traversal and its GSM counterpart run
 against the same seeded data, and the tests assert the two agree — the same

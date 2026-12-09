@@ -8,7 +8,7 @@ it is stored, or derive state after it is loaded. This page covers both.
 Every Go example on this page is embedded from source that compiles against
 the published module — the site documents **v0.6.5** — and the sources live in
 the [`examples/transactions`
-directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/transactions)
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/transactions)
 of the documentation repository. The package's live tests run every example
 against a Gremlin server and pin the documented behavior; the claims that
 rest on the driver source instead are called out in the next section.

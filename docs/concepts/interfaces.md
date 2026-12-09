@@ -21,7 +21,7 @@ of the type in a process.
 Every Go example on this page is embedded from source that compiles against
 the published module; the sources live in the
 [`examples/interfaces`
-directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/interfaces)
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/interfaces)
 of the documentation repository. The package also carries live tests that run
 the serialization and last-modified examples below against a Gremlin server.
 

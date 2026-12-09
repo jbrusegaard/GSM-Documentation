@@ -1,6 +1,6 @@
 # Publishing the docs site
 
-Owner runbook for taking `graph-struct-manager-docs` live on GitHub Pages.
+Owner runbook for taking `GSM-Documentation` live on GitHub Pages.
 The docs builder never pushes: every `gh` command below is run by the repo
 owner. Unless noted otherwise, run commands from the docs repo root.
 
@@ -26,29 +26,33 @@ Keep the server up until the site is verified, then `docker compose down`.
 Want to look at the site first, without deploying? The local preview servers:
 
 ```console
-pnpm run docs:dev       # live-reload dev server → http://127.0.0.1:5173/graph-struct-manager-docs/
-pnpm run docs:preview   # serves the built site from docs/.vitepress/dist → http://127.0.0.1:4173/graph-struct-manager-docs/
+pnpm run docs:dev       # live-reload dev server → http://127.0.0.1:5173/GSM-Documentation/
+pnpm run docs:preview   # serves the built site from docs/.vitepress/dist → http://127.0.0.1:4173/GSM-Documentation/
 ```
 
-Both URLs carry the `/graph-struct-manager-docs/` base path — the same path
+Both URLs carry the `/GSM-Documentation/` base path — the same path
 the live site uses.
 
-## 2. Create the GitHub repo and push
+## 2. Add the remote and push
+
+The GitHub repo already exists: <https://github.com/jbrusegaard/GSM-Documentation>
+(created by the owner). One-time setup from the docs repo root:
 
 ```console
-gh repo create jbrusegaard/graph-struct-manager-docs --public --source=. --remote=origin --push
+git remote add origin git@github.com:jbrusegaard/GSM-Documentation.git
+git push -u origin main
 ```
 
 ## 3. Switch Pages to workflow builds
 
 ```console
-gh api repos/jbrusegaard/graph-struct-manager-docs/pages -X POST -f build_type=workflow
+gh api repos/jbrusegaard/GSM-Documentation/pages -X POST -f build_type=workflow
 ```
 
 ## 4. Watch the deploy
 
 ```console
-gh run list --repo jbrusegaard/graph-struct-manager-docs --limit 3
+gh run list --repo jbrusegaard/GSM-Documentation --limit 3
 gh run watch <id>
 ```
 
@@ -61,14 +65,14 @@ doing at this gate.
 
 ## 5. Verify the live site
 
-Open <https://jbrusegaard.github.io/graph-struct-manager-docs/> and check:
+Open <https://jbrusegaard.github.io/GSM-Documentation/> and check:
 
 - local search finds "Gremlin to GSM" (the search index works),
 - the dark-mode toggle switches palettes,
 - sidebar navigation and section links resolve (no 404s),
 - code-group tabs render and switch,
 - code blocks show copy buttons and copy correctly,
-- the URL path is `/graph-struct-manager-docs/` and the home page's CTA
+- the URL path is `/GSM-Documentation/` and the home page's CTA
   buttons resolve.
 
 ## 6. Link from the GSM repo
@@ -76,10 +80,10 @@ Open <https://jbrusegaard.github.io/graph-struct-manager-docs/> and check:
 In the `graph-struct-manager` repo:
 
 - add a docs badge and a Documentation link to `README.md`, e.g.
-  `[![Documentation](https://img.shields.io/badge/docs-graph--struct--manager--docs-blue)](https://jbrusegaard.github.io/graph-struct-manager-docs/)`
+  `[![Documentation](https://img.shields.io/badge/docs-GSM--Documentation-blue)](https://jbrusegaard.github.io/GSM-Documentation/)`
   plus a one-line link to the site; commit and push.
 - optional: set the About website field to
-  <https://jbrusegaard.github.io/graph-struct-manager-docs/> (repo page →
+  <https://jbrusegaard.github.io/GSM-Documentation/> (repo page →
   gear icon next to About).
 
 ## 7. Update pass (future)

@@ -9,7 +9,7 @@ full tag family.
 Every Go example on this page is embedded from source that compiles against
 the published module; the sources live in the
 [`examples/models`
-directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/models)
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/models)
 of the documentation repository. The package also carries a live test that
 round-trips the `Member` model below against a Gremlin server and checks the
 stored property keys.

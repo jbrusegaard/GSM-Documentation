@@ -7,7 +7,7 @@ on this page is embedded from source that compiles against the published
 module, and the create and query functions those examples define are
 exercised end-to-end against a live Gremlin server — the sources live in the
 [`examples/gettingstarted`
-directory](https://github.com/jbrusegaard/graph-struct-manager-docs/tree/main/examples/gettingstarted)
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/gettingstarted)
 of the documentation repository.
 
 The site documents **v0.6.5**, the current release of

@@ -1,5 +1,5 @@
 {
-  "name": "graph-struct-manager-docs",
+  "name": "gsm-documentation",
   "private": true,
   "scripts": {
     "docs:dev": "vitepress dev docs",

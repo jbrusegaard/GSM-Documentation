@@ -8,7 +8,7 @@ export default defineConfig({
   title: 'GraphStructManager',
   description:
     'Type-safe, chainable query builder for Gremlin graph databases in Go',
-  base: '/graph-struct-manager-docs/',
+  base: '/GSM-Documentation/',
   themeConfig: {
     nav: [
       { text: 'Home', link: '/' },
