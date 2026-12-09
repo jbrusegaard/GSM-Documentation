@@ -1,0 +1,40 @@
+/* Home-page CTA buttons — converted from the MkDocs `{: .md-button }`
+   attr_list markup in index.md. The `.vp-doc` prefix outranks the default
+   theme's `.vp-doc a` link rules. Colors come from VitePress' --vp-c-*
+   variables, which swap per color scheme, so the buttons read correctly
+   in both light and dark mode. */
+
+.vp-doc a.gsm-cta {
+  display: inline-block;
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.65rem 1.25rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--vp-c-text-1);
+  background-color: var(--vp-c-bg-soft);
+  text-decoration: none;
+  transition:
+    border-color 0.25s,
+    background-color 0.25s,
+    color 0.25s;
+}
+
+.vp-doc a.gsm-cta:hover {
+  border-color: var(--vp-c-brand-2);
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc a.gsm-cta--primary {
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-1);
+  color: var(--vp-c-bg);
+}
+
+.vp-doc a.gsm-cta--primary:hover {
+  border-color: var(--vp-c-brand-2);
+  background-color: var(--vp-c-brand-2);
+  color: var(--vp-c-bg);
+}

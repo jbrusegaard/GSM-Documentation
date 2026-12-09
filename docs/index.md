@@ -4,8 +4,12 @@ Type-safe, chainable query builder for Gremlin graph databases in Go.
 Define your graph models as Go structs and query them through a chainable
 builder instead of writing Gremlin by hand.
 
-[Get started](getting-started.md){ .md-button .md-button--primary }
-[Gremlin → GSM](gremlin-to-gsm.md){ .md-button }
+<a class="gsm-cta gsm-cta--primary" :href="withBase('/getting-started.html')">Get started</a>
+<a class="gsm-cta" :href="withBase('/gremlin-to-gsm.html')">Gremlin → GSM</a>
+
+<script setup>
+import { withBase } from 'vitepress'
+</script>
 
 ## A 60-second example
 
