@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitepress'
 
 // Links are root-relative; VitePress prepends `base` automatically.
-// Maintenance: enabling `cleanUrls` would 404 docs/index.md's hardcoded
-// `withBase('/…html')` CTA hrefs — drop their `.html` suffixes if you do.
+// `cleanUrls` stays off: GitHub Pages serves static files, and the fallback
+// would not find extensionless pages.
 export default defineConfig({
   lang: 'en-US',
   title: 'GraphStructManager',
@@ -58,6 +58,9 @@ export default defineConfig({
           { text: 'Config', link: '/reference/config' },
           { text: 'Environment Variables', link: '/reference/environment' },
           { text: 'Errors', link: '/reference/errors' },
+          { text: 'API Reference', link: '/reference/api' },
+          { text: 'Compatibility', link: '/reference/compatibility' },
+          { text: 'How these docs are verified', link: '/reference/verification' },
         ],
       },
     ],
@@ -112,6 +115,9 @@ export default defineConfig({
           { text: 'Config', link: '/reference/config' },
           { text: 'Environment Variables', link: '/reference/environment' },
           { text: 'Errors', link: '/reference/errors' },
+          { text: 'API Reference', link: '/reference/api' },
+          { text: 'Compatibility', link: '/reference/compatibility' },
+          { text: 'How these docs are verified', link: '/reference/verification' },
         ],
       },
     ],
