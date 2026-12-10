@@ -45,6 +45,10 @@ graph ID rather than a property, and a value implementing
 `gsmtypes.SerializerType` is serialized first, so the condition compares
 against the stored representation of a custom-serialized property.
 
+The card below shows what these conditions touch on the example graph:
+
+<QueryGraph :presets="['find-all', 'filter-gt', 'take-alice', 'range']" compact />
+
 Chained conditions are combined with AND — a result must satisfy every
 `Where` on the query:
 
@@ -206,3 +210,7 @@ returned.
   and the `db.G()` escape hatch.
 - [Comparator Operators](../reference/operators.md) and
   [Errors](../reference/errors.md) — the full operator and error references.
+
+<script setup>
+import QueryGraph from '../components/QueryGraph.vue'
+</script>

@@ -101,6 +101,13 @@ transactions that use it have finished; it releases the remote connection.
 In code that opens a driver per request, a `defer db.Close()` right after a
 successful `driver.Open` is the usual shape.
 
+## See the query at work
+
+The graph below shows what the query calls on this page visit. Pick a query
+and watch which vertices each step touches.
+
+<QueryGraph :presets="['find-all', 'filter-gt', 'take-alice', 'range']" compact />
+
 ## Run it locally
 
 The documentation repository bundles a minimal [TinkerPop
@@ -137,3 +144,7 @@ $ docker compose down
   pagination, and selects.
 - [Writes](concepts/writes.md) — updates, deletes, and upsert-style saving.
 - [Edges](concepts/edges.md) — connecting vertices with typed edges.
+
+<script setup>
+import QueryGraph from './components/QueryGraph.vue'
+</script>

@@ -46,6 +46,11 @@ server until the query runs.
 
 <<< ../../examples/relations/relations.go#preload-slice
 
+The card below illustrates it on the example graph: loading a person's
+topics walks their outgoing `subscribes_to` edges and fetches the topics.
+
+<QueryGraph :presets="['preload']" compact />
+
 `Preload` works with `Find`, `Take`, and `ID` alike — all three attach the
 relation's subtraversals to the traversal they build. A slice field loads
 **all** related vertices; a struct or pointer field loads the **first**
@@ -107,3 +112,7 @@ vertices, so a plain `Preload("Topics")` loads the topic twice while
   `Find` / `Take` / `ID`, and paging.
 - [Models](models.md) — struct tags and vertex models, the other half of the
   tag story.
+
+<script setup>
+import QueryGraph from '../components/QueryGraph.vue'
+</script>

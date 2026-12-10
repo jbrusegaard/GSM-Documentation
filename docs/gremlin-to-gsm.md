@@ -35,6 +35,13 @@ field is not a vertex property — it is never stored, and only `Preload`
 fills it — so the other patterns never see it. See
 [Relations & Preload](concepts/relations.md) for the tag itself.
 
+## See the query plans
+
+The card below applies the patterns to the same small domain. Pick a query
+to see which vertices and edges its traversal visits.
+
+<QueryGraph />
+
 ## 1. Label and traversal basics
 
 `driver.Model[T]` scopes a query to the model's label and starts it at
@@ -285,3 +292,7 @@ properties intact.
 - [Raw Gremlin & Debugging](concepts/raw-and-debugging.md) — the escape
   hatches and the `GSM_DEBUG` dump for inspecting what the driver actually
   sends.
+
+<script setup>
+import QueryGraph from './components/QueryGraph.vue'
+</script>

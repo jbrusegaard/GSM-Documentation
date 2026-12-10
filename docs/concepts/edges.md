@@ -75,6 +75,8 @@ The anchor also changes where the traversal starts: `From` walks
 list — instead of scanning every edge of the label, so this is also the fast
 way to list one vertex's edges.
 
+<QueryGraph :presets="['edge-from', 'edge-to']" compact />
+
 Two combinations the query builder rejects up front:
 
 - `From` / `To` are only supported on edge queries. Calling them on a query
@@ -133,3 +135,7 @@ model has to run on both.
   property updates) and their slice behavior.
 - [Queries](queries.md) — the query builder shared by vertex and edge
   models: `Where`, ordering, paging, and the rest.
+
+<script setup>
+import QueryGraph from '../components/QueryGraph.vue'
+</script>
