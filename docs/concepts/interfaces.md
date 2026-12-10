@@ -2,16 +2,14 @@
 
 Most models need no extensibility at all: embedding `gsmtypes.Vertex`,
 tagging fields, and accepting the default label and last-modified tracking
-covers the common case. When you need more, the driver consults a small set
-of interfaces from `gsmtypes` the first time it sees a type — the same
-reflection pass that reads the struct tags, cached per type for the life of
-the process, so an interface implementation takes effect from the first use
-of the type in a process.
+covers the common case. Everything beyond that is driven by small interfaces
+from `gsmtypes`. The driver resolves them on first use and caches the result
+for the life of the process — the same reflection pass that reads struct tags.
 
 | Interface | Method | Customizes |
 | --- | --- | --- |
-| `gsmtypes.VertexType` | `GetVertexID` / `SetVertexID`, timestamps | Vertex models — supplied by embedding `gsmtypes.Vertex` |
-| `gsmtypes.EdgeType` | `GetEdgeID` / `SetEdgeID`, timestamps | Edge models — supplied by embedding `gsmtypes.Edge` |
+| `gsmtypes.VertexType` | `GetVertexID`, `SetVertexID`, `GetVertexCreatedAt`, `SetVertexCreatedAt`, `GetVertexLastModified`, `SetVertexLastModified` | Vertex models — supplied by embedding `gsmtypes.Vertex` |
+| `gsmtypes.EdgeType` | `GetEdgeID`, `SetEdgeID`, `GetEdgeCreatedAt`, `SetEdgeCreatedAt`, `GetEdgeLastModified`, `SetEdgeLastModified` | Edge models — supplied by embedding `gsmtypes.Edge` |
 | `gsmtypes.CustomLabelType` | `Label() string` | The label the model is stored and queried under |
 | `gsmtypes.LastModifiedPropertyType` | `LastModifiedProperty() string` | Renames or disables the tracked last-modified property |
 | `gsmtypes.SerializerType` | `SerializeGremlinValue() (string, error)` | How a field type is stored as a Gremlin property |
@@ -19,20 +17,21 @@ of the type in a process.
 | `gsmtypes.UnmappedPropertiesType` | `SetUnmappedProperties(map[string]any)` | Captures stored properties no mapped field claims |
 
 Every Go example on this page is embedded from source that compiles against
-the published module; the sources live in the
+the published module. The sources live in the
 [`examples/interfaces`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/interfaces)
-of the documentation repository. The package also carries live tests that run
-the serialization and last-modified examples below against a Gremlin server.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## Vertex and edge models
 
 `driver.Create` and `driver.Save` check that a vertex model satisfies
 `gsmtypes.VertexType`, and the edge entry points check `gsmtypes.EdgeType`;
 a model that does not satisfy them is rejected with an error, not a panic.
-Embedding `gsmtypes.Vertex` or `gsmtypes.Edge` supplies all of these methods,
-so this check only bites models that hand-roll the interface — or that
-pointer-embed it:
+Embedding `gsmtypes.Vertex` or `gsmtypes.Edge` by value supplies all of
+these methods, so the check rejects only models that hand-roll the interface.
+Pointer-embedding is a separate trap — the check passes, but the driver
+misreads the model:
 
 <<< ../../examples/interfaces/interfaces.go#pointer-embed
 
@@ -62,8 +61,8 @@ name; an empty one falls back to it:
 
 <<< ../../examples/interfaces/interfaces.go#custom-label-iface
 
-`User` vertices are stored under `user`, and every query for the model is
-scoped to that label. Both receiver forms work — the driver checks the
+`User` vertices are stored under `portal_user`, and every query for the model
+is scoped to that label. Both receiver forms work — the driver checks the
 pointer method set — and embedding `gsmtypes.Vertex` never blocks a custom
 label: its own default `Label()` returns the empty string, which is exactly
 the "fall back to the struct name" signal.
@@ -71,11 +70,12 @@ the "fall back to the struct name" signal.
 
 ## Custom serialization
 
-Gremlin property values must be primitives, so a field whose type cannot be
-stored natively (a map, a nested struct, …) implements
-`gsmtypes.SerializerType` to convert itself to a string before it is
-written, and `gsmtypes.DeserializerType` to convert the stored value back
-when results are loaded. A JSON-backed map alias is the classic pair:
+A field's type can customize how its value is stored. A type nested inside a
+property — a map or a nested struct, for example — implements
+`gsmtypes.SerializerType` to choose the stored form (usually a JSON string)
+it is written as, and `gsmtypes.DeserializerType` to convert that stored
+value back when results are loaded. A JSON-backed map alias is the classic
+pair:
 
 <<< ../../examples/interfaces/interfaces.go#serializer-type
 
@@ -91,14 +91,13 @@ wherever a value crosses the wire:
 - **Reads** — `Find`, `Take`, `ID`, and `Preload` pass each stored value to
   `DeserializeGremlinValue` on fields whose type implements it.
 
-The full cycle, with the same model the live test uses:
+The full cycle:
 
 <<< ../../examples/interfaces/interfaces.go#serializer-roundtrip
 
 `RoundTripServer` creates the vertex — the `attributes` property is stored
 as the JSON string `{"env":"prod"}` — then reads it back by ID, and the
-loaded `Attributes` field is a real map again. The live test runs exactly
-this function and asserts both the round-tripped field and the stored string.
+loaded `Attributes` field is a real map again.
 
 A few rules worth knowing:
 
@@ -112,12 +111,12 @@ A few rules worth knowing:
   a pointer field is allocated before the deserializer runs on read.
 - `omitempty` is evaluated against the field's original value — before
   serialization and before any pointer dereference — so the rules from
-  [Models & Tags](models.md#omitempty) apply unchanged.
+  [Models & Tags](models.md#field-omission-with-omitempty) apply unchanged.
 - A serialization or deserialization error aborts the operation and is
   returned wrapped with the property name, so you can tell which field
   failed.
 
-## Last-Modified tracking
+## Last-modified tracking
 
 By default the driver refreshes a `last_modified` property with the current
 UTC time whenever the model is created, saved through `driver.Save`, or
@@ -142,8 +141,7 @@ embedded field stays zero, which the write path skips:
 <<< ../../examples/interfaces/interfaces.go#lastmodified-iface
 
 `Post` vertices are created and saved with `updated_at` stamped and no
-`last_modified` property at all. The live test creates a `Post` and
-raw-reads the stored vertex to assert exactly that.
+`last_modified` property at all.
 
 ## Unmapped properties
 
@@ -165,8 +163,8 @@ A few details of the contract:
   the embedded `id`, `created_at`, and `last_modified` are mapped fields, so
   they are not among the leftovers.
 - The value map's `label` key also arrives as a leftover — it is not a mapped
-  field either. The [Unmapped Properties](../guides/unmapped-properties.md)
-  guide pins that live.
+  field either; see the [Unmapped Properties](../guides/unmapped-properties.md)
+  guide.
 - The driver passes a fresh map on every load, so implementations typically
   just store it.
 

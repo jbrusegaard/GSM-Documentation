@@ -3,29 +3,44 @@
 GraphStructManager (GSM) is a type-safe query builder for Gremlin graph
 databases in Go. This guide walks through the full first cycle: connect to a
 server, define a model, create a vertex, and query it back. Every Go example
-on this page is embedded from source that compiles against the published
-module, and the create and query functions those examples define are
-exercised end-to-end against a live Gremlin server — the sources live in the
-[`examples/gettingstarted`
+is embedded from source that compiles against the published module; the
+create and query functions are exercised end-to-end against a live Gremlin
+server — see [How these docs are verified](reference/verification.md). The
+sources live in the [`examples/gettingstarted`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/gettingstarted)
 of the documentation repository.
 
 The site documents **v0.6.5**, the current release of
 `github.com/jbrusegaard/graph-struct-manager`.
 
+## Before you begin
+
+- **Go 1.27 or later**, with a Go module to work in (the [Install](#install)
+  section below creates one).
+- **A reachable Gremlin server.** The examples use a local server on
+  `ws://localhost:8182`; [Run it locally](#run-it-locally) starts one with
+  Docker. `driver.Open` connects immediately, so a missing server fails the
+  connection with `connect to gremlin endpoint …`.
+
 ## Install
 
-GSM requires Go 1.27 or later and pulls in the
+GSM pulls in the
 [gremlin-go](https://github.com/apache/tinkerpop/tree/master/gremlin-go)
-driver for talking to your database.
+driver for talking to your database. Start a module if you do not have one:
 
 ```console
+$ mkdir gsmstart && cd gsmstart
+$ go mod init example.com/gsmstart
 $ go get github.com/jbrusegaard/graph-struct-manager
 ```
 
 The package you will use most is `gremlin/driver`, imported as `driver`;
-model support types live in `gsmtypes` and comparison operators in
-`comparator`.
+model support types live in `gsmtypes` and comparator operators live in
+`comparator`. An example import block therefore looks like:
+
+- `github.com/jbrusegaard/graph-struct-manager/gremlin/driver` (alias `driver`)
+- `github.com/jbrusegaard/graph-struct-manager/gsmtypes`
+- `github.com/jbrusegaard/graph-struct-manager/comparator`
 
 ## Connect
 
@@ -36,8 +51,7 @@ appends the `/gremlin` path itself, so you pass the bare `ws://` URL:
 
 `driver.Open` takes an optional `driver.Config` for things like authentication,
 connection tuning, and custom ID generators; with no configuration it defaults
-to the generic Gremlin database driver, which is all this guide needs. Call
-`Close` when you are done — it releases the remote connection.
+to the generic Gremlin database driver, which is all this guide needs.
 
 ## Define your first model
 
@@ -79,6 +93,14 @@ Multiple conditions chain, and results can be ordered with `OrderBy` —
 
 <<< ../examples/gettingstarted/gettingstarted.go#list-people
 
+## Closing the driver
+
+`driver.Open` holds a WebSocket connection to the server. Call the driver's
+`Close` method when your work with it is done, after the queries or
+transactions that use it have finished; it releases the remote connection.
+In code that opens a driver per request, a `defer db.Close()` right after a
+successful `driver.Open` is the usual shape.
+
 ## Run it locally
 
 The documentation repository bundles a minimal [TinkerPop
@@ -101,7 +123,11 @@ $ GSM_LIVE=1 go test ./gettingstarted/ -v
 ```
 
 The tests skip unless `GSM_LIVE=1` is set, so a plain `go test ./...` stays
-safe without a server.
+safe without a server. When you are done, stop the server:
+
+```console
+$ docker compose down
+```
 
 ## Where to next
 

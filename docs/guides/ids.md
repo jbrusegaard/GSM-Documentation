@@ -10,7 +10,7 @@ before `Create` is not used on that path.
 
 <<< ../../examples/guides/ids.go#invoice-model
 
-## An ID set on the struct is ignored by Create
+## An ID set on the struct is ignored by `Create`
 
 <<< ../../examples/guides/ids.go#preset-id
 
@@ -22,10 +22,12 @@ ID is written back over the struct's field (GSM `gremlin/driver/create.go`,
 `createVertex`; the `id` field itself comes from the embedded
 `gsmtypes.Vertex`, `gsmtypes/types.go`).
 
-The package's live test pins exactly this against the reference server:
-after `InvoiceWithPresetID`, the struct carries a different — server-assigned
+After `InvoiceWithPresetID`, the struct carries a different — server-assigned
 — ID, **no vertex exists** under the pre-picked ID, and the assigned ID
 finds the vertex through the by-ID lookup below.
+
+_Requires GSM v0.6.5 and a driver opened as described in
+[Getting Started](../getting-started.md)._
 
 The ID field is not inert outside `Create`, though: `driver.Save` updates
 the vertex at the struct's ID when one is set, and creates when it is not
@@ -42,18 +44,17 @@ returns becomes the vertex's ID property, and a generator that returns
 `nil` leaves the ID to the server (GSM `gremlin/driver/driver.go` and
 `gremlin/driver/create.go`, `createVertex`).
 
-Two practical notes, both verified live against the reference server:
+Two practical notes:
 
-- The ID must be one the server accepts. The reference TinkerPop server
-  this site documents runs a UUID ID strategy and rejects generated IDs in
-  other formats at the server, so the example test hands out random UUIDs.
+- The ID must be one the server accepts. The server the examples run against
+  uses a UUID ID strategy and rejects generated IDs in other formats, so the
+  example hands out random UUIDs.
 - When the graph's IDs are UUIDs, gremlingo hands the assigned ID back as a
-  UUID value rather than as the string you generated — the test compares
-  the two in their string form.
+  UUID value rather than as the string you generated — compare the two in
+  their string form.
 
-The live test pins all of this: each vertex created on the generator driver
-carries its generated ID, the vertices exist under those IDs, and a driver
-whose generator returns `nil` still gets a server-assigned ID.
+Each vertex created on the generator driver carries its generated ID, and a
+driver whose generator returns `nil` still gets a server-assigned ID.
 
 ## Finding vertices by ID
 
@@ -64,7 +65,9 @@ the optimized path for a known ID — and a miss returns the
 `gsmtypes.ErrNotFound` sentinel covered by the
 [Error Handling](errors.md) guide. `IDs` starts the traversal at exactly
 the supplied IDs; both stay label-scoped, so they only match vertices of
-the model's label (GSM `gremlin/driver/query.go`, `ID` / `IDs`).
+the model's label (GSM `gremlin/driver/query.go`, `ID` / `IDs`). `IDs` is a
+`Find`-family query: a miss returns an empty slice and a nil error, not the
+sentinel.
 
 ## Where to next
 

@@ -12,10 +12,10 @@ import (
 )
 
 // #region attributes
-// Gremlin property values must be primitives, so a map field implements
-// gsmtypes.SerializerType to store itself as a JSON string, and
-// gsmtypes.DeserializerType to convert the stored string back when results
-// load.
+// A vertex property holds one serializable value, so a map field implements
+// gsmtypes.SerializerType to choose its stored form — a JSON string here —
+// and gsmtypes.DeserializerType to convert the stored value back when
+// results load.
 type Attributes map[string]string
 
 // SerializeGremlinValue renders the map as JSON. Serialization only reads

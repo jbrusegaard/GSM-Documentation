@@ -8,12 +8,11 @@ relations, nested dot-separated paths, the reverse direction, and
 once.
 
 Every Go example on this page is embedded from source that compiles against
-the published module — the site documents **v0.6.5** — and the sources live in
-the [`examples/relations`
+the published module; the site documents **v0.6.5**. The sources live in the
+[`examples/relations`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/relations)
-of the documentation repository. The package's live tests run every example
-against a Gremlin server and pin the documented behavior, including the
-caveats called out below.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## Declaring relations
 
@@ -31,8 +30,7 @@ Relation fields are not vertex properties. The driver skips
 `gremlinEdge`-tagged fields when it writes a vertex, so they never appear on
 the vertex in the graph — setting `Topics` in memory before a `Create` has
 no effect on what is stored — and a plain query without `Preload` returns
-them empty, because there is no property to fetch. The package's live test
-pins the never-persisted side with a raw property read.
+them empty, because there is no property to fetch.
 
 Preload only walks edges that already exist: it reads, it never writes. A
 vertex whose relation has no edges loads with an empty relation and no error.
@@ -51,13 +49,11 @@ server until the query runs.
 `Preload` works with `Find`, `Take`, and `ID` alike — all three attach the
 relation's subtraversals to the traversal they build. A slice field loads
 **all** related vertices; a struct or pointer field loads the **first**
-related vertex, and a pointer field stays nil when there is no edge. The
-package's tests pin the slice side through Find, Take, and ID.
+related vertex, and a pointer field stays nil when there is no edge.
 
 Invalid preloads fail at execution, not at compile time: an unknown field
 name, or one that exists but has no `gremlinEdge` tag, is reported as an
-error returned by `Find` / `Take` / `ID` before any request is sent. The
-package's live test pins both errors through all three run methods.
+error returned by `Find` / `Take` / `ID` before any request is sent.
 
 ## Loading nested relations
 
@@ -68,13 +64,13 @@ levels are preloaded implicitly:
 
 Each level of the path is fetched once per vertex at the level above, so a
 shared topic's posts are loaded into *each* person's copy of the topic —
-the live test pins this per-parent fan-out. Because the levels multiply, deep
-paths on dense graphs do a lot of traversal work; keep preloaded paths
-shallow and narrow.
+the same fan-out that makes nested loading intuitive also explains its cost.
+Because the levels multiply, deep paths on dense graphs do a lot of
+traversal work; keep preloaded paths shallow and narrow.
 
 Paths merge across calls: `Preload("Topics").Preload("Topics.Posts")` builds
 one nested traversal for `Topics`, loading the same data as the single
-dotted call — the live test pins the merged result.
+dotted call.
 
 ## Loading the other direction
 
@@ -83,10 +79,10 @@ load the people subscribed to it without any outgoing edges of its own:
 
 <<< ../../examples/relations/relations.go#preload-in-direction
 
-The live test pins the direction: the subscribers come back over the
-`subscribes_to` edges arriving at the topic.
+The subscribers come back over the `subscribes_to` edges arriving at the
+topic.
 
-## Deduplicating reachable-twice relations
+## Deduplicating relations
 
 A relationship can reach the same vertex more than once — through parallel
 edges between the same pair, or through a `both` direction tag.
@@ -99,9 +95,8 @@ Dedup applies to the relationship at the **end** of each path:
 `PreloadDedup("Topics.Posts")` deduplicates the `Posts` slice on each topic,
 not the `Topics` slice on each person.
 
-The package's live test pins both sides of the parallel-edge scenario:
 `driver.CreateEdge` allows two `subscribes_to` edges between the same pair of
-vertices, and a plain `Preload("Topics")` then loads the topic twice — while
+vertices, so a plain `Preload("Topics")` loads the topic twice while
 `PreloadDedup("Topics")` loads it once.
 
 ## Where to next

@@ -8,6 +8,9 @@ from the type name — implement `gsmtypes.CustomLabelType`: a single
 `Label() string` method. A non-empty return wins over the snake-cased
 struct name; an empty one falls back to it.
 
+_Requires GSM v0.6.5 and a driver opened as described in
+[Getting Started](../getting-started.md)._
+
 ## Overriding the label
 
 <<< ../../examples/guides/labels.go#product-model
@@ -31,14 +34,11 @@ query and write the model is used for:
 
 <<< ../../examples/guides/labels.go#product-usage
 
-The live test pins all of this against a Gremlin server:
-
-- after `AddProduct`, exactly one vertex named `widget-a` exists under the
-  `product` label, and no vertex named `widget-a` exists under the default
-  `catalog_item` label;
-- `driver.GetLabel[CatalogItem]()` returns `product`;
-- `FindProduct` locates the item through an ordinary model query, with no
-  `HasLabel` step in the code.
+After `AddProduct`, exactly one vertex named `widget-a` exists under the
+`product` label — and none under the default `catalog_item` label.
+`driver.GetLabel[CatalogItem]()` returns `product`, and `FindProduct`
+locates the item through an ordinary model query, with no `HasLabel` step
+in the code.
 
 Raw Gremlin does not go through the driver's schema, so a raw traversal
 names its label explicitly — see
@@ -47,6 +47,10 @@ names its label explicitly — see
 One naming caution: labels are global to the graph, not to the type. If two
 models return the same label, their vertices and queries mix under it — pick
 a label nothing else in your graph claims.
+
+Changing a model's `Label()` changes where new vertices are written and
+queried; vertices already created under the old label stay where they are,
+so plan a label change as a migration.
 
 ## Where to next
 

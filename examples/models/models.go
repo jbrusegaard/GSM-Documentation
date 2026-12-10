@@ -34,9 +34,7 @@ type Member struct {
 
 // #region custom-label
 // TopicMember stores its vertices under a custom label instead of the
-// snake-cased struct name "topic_member". The custom label deliberately
-// collides with Member's default "member" label — don't mix the two in one
-// graph.
+// snake-cased struct name "topic_member".
 type TopicMember struct {
 	gsmtypes.Vertex
 	Role string `gremlin:"role"`
@@ -45,7 +43,7 @@ type TopicMember struct {
 // Label returns the label used for this model's vertices. A non-empty return
 // value overrides the default; an empty one falls back to the snake-cased
 // struct name.
-func (TopicMember) Label() string { return "member" }
+func (TopicMember) Label() string { return "forum_member" }
 
 // #endregion custom-label
 
@@ -56,8 +54,8 @@ func (TopicMember) Label() string { return "member" }
 // "subscribes_to" edges.
 type Topic struct {
 	gsmtypes.Vertex
-	Title string   `gremlin:"title"`
-	Subs  []Person `gremlinEdge:"subscribes_to,in"`
+	Title       string   `gremlin:"title"`
+	Subscribers []Person `gremlinEdge:"subscribes_to,in"`
 }
 
 // #endregion edge-tag

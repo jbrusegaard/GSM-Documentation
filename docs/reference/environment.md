@@ -5,11 +5,11 @@ for all three; [Raw Gremlin & Debugging](../concepts/raw-and-debugging.md)
 covers the same variables in narrative form, including a captured
 `GSM_DEBUG` output.
 
-| Variable        | Accepted values                                            | Read                                                    | Controls                                     |
-| --------------- | ---------------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------- |
-| `GSM_DEBUG`     | exactly `true`; any other value leaves it off              | once per driver, when `driver.Open` runs                 | traversal dumps                               |
-| `GSM_LOG_LEVEL` | `debug`, `info`, `warn`, `error`, `fatal`; default `info`  | when the default logger is built — at driver open        | the default logger's minimum level            |
-| `NO_COLOR`      | any non-empty value turns color off                        | when the default color handler is built — at driver open | colorized output of the default logger        |
+| Variable        | Accepted values                                            | Default                                | Read                                                    | Controls                                     |
+| --------------- | ---------------------------------------------------------- | -------------------------------------- | -------------------------------------------------------- | --------------------------------------------- |
+| `GSM_DEBUG`     | exactly `true`; any other value leaves it off              | unset — off                            | once per driver, when `driver.Open` runs                 | traversal dumps                               |
+| `GSM_LOG_LEVEL` | `debug`, `info`, `warn`, `error`, `fatal`                  | `info`                                 | when the default logger is built — at driver open        | the default logger's minimum level            |
+| `NO_COLOR`      | any non-empty value turns color off                        | unset — color on when stdout is a terminal | when the default color handler is built — at driver open | colorized output of the default logger        |
 
 ## GSM_DEBUG
 

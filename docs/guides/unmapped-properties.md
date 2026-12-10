@@ -7,6 +7,9 @@ fields and the rest is dropped. A model implements
 `gsmtypes.UnmappedPropertiesType` to keep them: the driver hands every
 leftover property to `SetUnmappedProperties` after loading.
 
+_Requires GSM v0.6.5 and a driver opened as described in
+[Getting Started](../getting-started.md)._
+
 ## Capturing the leftovers
 
 <<< ../../examples/guides/unmapped.go#deployment-model
@@ -19,9 +22,9 @@ The contract, point by point:
   leftovers are lost.
 - The collector receives the keys the mapped fields did not consume. The
   embedded `id`, the named fields, and `created_at` / `last_modified` are
-  mapped fields, so they are not among the leftovers. The live test found
-  one more wrinkle: the value map's `label` key is not a mapped field
-  either, and it **does** arrive in the leftovers.
+  mapped fields, so they are not among the leftovers. One more wrinkle: the
+  value map's `label` key is not a mapped field either, and it **does**
+  arrive in the leftovers.
 - The driver passes a fresh map on every load, so implementations typically
   just store it.
 
@@ -38,23 +41,23 @@ next model load will capture it:
 
 <<< ../../examples/guides/unmapped.go#track-deployment
 
-This is live-verified, not just compiled: the package's test runs exactly
-`TrackDeployment` against a Gremlin server and asserts that the loaded
-model's unmapped properties equal `{"region": "eu-west-1", "label":
-"deployment"}` — the raw property and the label key in, the mapped fields
-(id, `name`, `created_at`, `last_modified`) out. The raw write uses
-gremlingo's `.Property()` step on the created vertex's ID, the same step
-the [Gremlin-to-GSM conversion guide](../gremlin-to-gsm.md) uses in its raw
-chains.
+After `TrackDeployment` runs, the loaded model's unmapped properties are
+`{"region": "eu-west-1", "label": "deployment"}` — the raw property and the
+label key arrive, while the mapped fields (id, `name`, `created_at`,
+`last_modified`) are consumed. The raw write uses gremlingo's `.Property()`
+step on the created vertex's ID, through the `db.G()` escape hatch described
+in [Raw Gremlin & Debugging](../concepts/raw-and-debugging.md).
 
-## The `,unmapped` tag option (source-cited)
+## Excluding a field with `,unmapped`
 
-The inverse knob lives on the struct tags: a field tagged
-`gremlin:"notes,unmapped"` is excluded from property mapping in both
-directions — the driver skips it when building the write map and when
-building the load plan (`gremlin/driver/schema.go`). Use it to keep a Go
-field that must never touch the graph. This page's live tests do not cover
-the tag option; the claim above is cited from the source.
+The inverse of capturing leftovers is excluding a field: a tag like
+`gremlin:"notes,unmapped"` removes the field from property mapping in both
+directions — the driver skips it when building the write map and the load
+plan (`gremlin/driver/schema.go`). Use it for a Go-only field that must never
+touch the graph.
+
+> **Note —** the examples on this page do not exercise the tag option; its
+> behavior is taken from the v0.6.5 source.
 
 ## Where to next
 

@@ -1,9 +1,9 @@
-// Package gremling2gsm holds the code examples for the Gremlin-to-GSM
+// Package gremlin2gsm holds the code examples for the Gremlin-to-GSM
 // conversion guide. Every block shown on the site is embedded from this
 // package, and the tests in this package run the patterns against a live
 // Gremlin server: the raw Gremlin traversal and the GSM chain run against
 // the same seeded data and the test asserts they return the same results.
-package gremling2gsm
+package gremlin2gsm
 
 import (
 	gremlingo "github.com/apache/tinkerpop/gremlin-go/v3/driver"

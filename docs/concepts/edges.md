@@ -7,12 +7,11 @@ traversal anchors, deleting an edge, and the constraints that come with
 Gremlin edge properties.
 
 Every Go example on this page is embedded from source that compiles against
-the published module — the site documents **v0.6.5** — and the sources live in
-the [`examples/edges`
+the published module; the site documents **v0.6.5**. The sources live in the
+[`examples/edges`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/edges)
-of the documentation repository. The package's live tests run every example
-against a Gremlin server and pin the documented behavior, including the
-constraints called out below.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## Edge models
 
@@ -29,8 +28,7 @@ default edge label, `subscribes_to`.
 `driver.Edge[E]` is the query builder for edge models — the counterpart of
 `driver.Model[T]` for vertices — and it fails fast with an error when `E` does
 not implement `gsmtypes.EdgeType`, rather than letting a vertex-shaped query
-reach the server. The package's live test pins the fail-fast for a vertex
-type.
+reach the server.
 
 ## Creating edges
 
@@ -47,9 +45,7 @@ As with vertices, `CreateEdge` stamps `created_at` and `last_modified` on the
 struct before the write, runs the `BeforeCreate` / `AfterCreate` hooks, and
 writes the generated edge ID back to the edge struct — a model can rename or
 disable the tracked properties the same way it does for vertices (the
-[Interfaces & Extensibility](interfaces.md#last-modified-tracking) page). The
-package's live test pins the ID write-back, the stamped timestamps, and both
-endpoint forms.
+[Interfaces & Extensibility](interfaces.md#last-modified-tracking) page).
 
 ## Saving and updating
 
@@ -64,10 +60,9 @@ mapped properties, refreshes `last_modified`, and runs the update hooks. It
 never touches the endpoints: Gremlin cannot re-point an existing edge, so
 moving a subscription from one topic to another means deleting the edge and
 creating a new one. The `from` and `to` arguments are read on the create path
-only — passing different endpoints to an update has no effect, which the
-package's live test pins.
+only — passing different endpoints to an update has no effect.
 
-## Querying from and to
+## Querying by endpoint
 
 `From` and `To` scope an edge query to the edges leaving or arriving at one
 vertex. Each takes the same endpoint forms as `CreateEdge` — a GSM vertex
@@ -80,12 +75,11 @@ The anchor also changes where the traversal starts: `From` walks
 list — instead of scanning every edge of the label, so this is also the fast
 way to list one vertex's edges.
 
-Two combinations the query builder rejects up front, both pinned by the
-package's live test:
+Two combinations the query builder rejects up front:
 
-- `From` / `To` are only supported on edge queries — they error on a query
-  for a vertex model, though `driver.Model` of an edge type does not: schema
-  detection makes it an edge query.
+- `From` / `To` are only supported on edge queries. Calling them on a query
+  for a vertex model returns an error; a `driver.Model` query over an edge
+  type is accepted, because schema detection makes it an edge query.
 - `From` / `To` cannot be combined with `PreQuery` in either order — either
   sequence errors.
 
@@ -102,8 +96,7 @@ at the other — the edges between one specific pair.
 <<< ../../examples/edges/edges.go#between-pair
 
 `Take` returns the first matched edge, or the sentinel `gsmtypes.ErrNotFound`
-when the pair has no edge — the same not-found contract as vertex lookups,
-which the live test pins for both the hit and the miss.
+when the pair has no edge — the same not-found contract as vertex lookups.
 
 ## Deleting
 
@@ -114,22 +107,20 @@ between the pair.
 <<< ../../examples/edges/edges.go#delete-unsubscribe
 
 An edge can also be dropped by its graph ID with raw Gremlin —
-`db.G().E(id).Drop().Iterate()` — which is what the example package's own
-cleanup does, and what "re-pointing" an edge comes down to: drop the old edge
-ID, then create the new one.
+`<-db.G().E(id).Drop().Iterate()`; the channel carries the drop's error.
+Re-pointing an edge comes down to the same pair of steps: drop the old edge,
+then create the new one.
 
 ## Edge properties
 
-Gremlin edge properties are single-valued, and the driver honors that: it
-writes edge properties without a cardinality argument — the driver's source
-comment puts this down to TinkerPop rejecting cardinality arguments on edge
-properties.
+Gremlin edge properties are single-valued, and the driver honors that:
+edge properties are written without a cardinality argument.
 
 A slice field on an edge model is written as a single list-valued property —
 one value whose value is the list — and whether that is accepted depends on
-the backend. On the TinkerGraph backend this site documents, the write
-succeeds and the property reads back as one list value; the package's live
-test pins that round-trip, including the single-value count. AWS Neptune does
+the backend. On TinkerTransactionGraph — the backend the examples run
+against — the write succeeds and the property reads back as one list value.
+AWS Neptune does
 not accept list-valued edge properties, so an edge model carrying slices is
 not portable across backends — keep edge properties to scalars if the same
 model has to run on both.

@@ -36,15 +36,15 @@ type User struct {
 }
 
 // Label returns the label for this model's vertices.
-func (User) Label() string { return "user" }
+func (User) Label() string { return "portal_user" }
 
 // #endregion custom-label-iface
 
 // #region serializer-type
-// Attributes is persisted as a JSON string: Gremlin property values must be
-// primitives, so the type implements gsmtypes.SerializerType to convert
-// itself before it is written, and gsmtypes.DeserializerType to convert the
-// stored value back when results are loaded.
+// Attributes is persisted as a JSON string: the type implements
+// gsmtypes.SerializerType to choose its stored form — a JSON string here —
+// before it is written, and gsmtypes.DeserializerType to convert the stored
+// value back when results are loaded.
 type Attributes map[string]string
 
 // SerializeGremlinValue renders the map as JSON. A value receiver works —

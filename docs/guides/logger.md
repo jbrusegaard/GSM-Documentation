@@ -7,6 +7,9 @@ GSM `log` package, four methods: `Debugf`, `Infof`, `Warnf`, `Errorf` (GSM
 you supply one, the default logger is never built (GSM
 `gremlin/driver/driver.go`, `Open`).
 
+_Requires GSM v0.6.5 and a driver opened as described in
+[Getting Started](../getting-started.md)._
+
 Without a custom logger, the default is built from `GSM_LOG_LEVEL` when the
 driver opens — `debug`, `info`, `warn`, `error`, or `fatal`, falling back to
 `info` for anything else, including an unset variable (GSM `log/log.go`,
@@ -35,14 +38,14 @@ The call sites in the published v0.6.5 source:
   `gremlin/driver/driver.go`).
 
 `Debugf` is part of the interface, but the driver has no `Debugf` call
-sites in v0.6.5 — a source-only observation; the driver's own output is
-INFO and WARN as listed above.
+sites in v0.6.5: its own records are INFO, WARN, and ERROR, as listed
+above.
 
-## The *slog* adapter
+## The `log/slog` adapter
 
 If your application already runs on `log/slog`, you do not have to write
-the adapter: `log.NewSlogLogger` wraps a `*slog.Logger` into the driver's
-`Logger` interface, keeping your handlers, attributes, and output
+the adapter: `gsmlog.NewSlogLogger` (GSM's `log` package, imported as
+`gsmlog`) wraps a `*slog.Logger` into the driver's `Logger` interface, keeping your handlers, attributes, and output
 destination — including any level filtering your handler applies. Passing
 it `nil` falls back to `slog.Default()` (GSM `log/log.go`,
 `NewSlogLogger`).
@@ -56,19 +59,15 @@ wrapper over the standard library's `*log.Logger` is usually all it takes:
 
 <<< ../../examples/guides/logger.go#stdlib-logger
 
-## What the live tests pin
+## What to expect in the logs
 
-The example package's live tests run both adapters against a live Gremlin
-server:
-
-- each adapter captured the driver's `Opening driver with url:` line when
-  the driver opened — the opening line is logged on every open, with or
-  without `GSM_DEBUG`;
-- with `GSM_DEBUG=true` at open time, the driver's `Running Query:` dump
-  for the queries the tests ran appeared in the captured output; a driver
-  opened without it captured **no** `Running Query:` lines;
-- `NewSlogLogger(nil)` routed the driver's logs into whatever the test set
-  as `slog.Default()`.
+- Every `driver.Open` logs `Opening driver with url: …` at INFO, with or
+  without `GSM_DEBUG`.
+- With `GSM_DEBUG=true` set at open time, the driver logs
+  `Running Query: <translation>` for each query it runs; a driver opened
+  without it logs none.
+- `gsmlog.NewSlogLogger(nil)` routes the driver's records into
+  `slog.Default()`.
 
 ## Where to next
 

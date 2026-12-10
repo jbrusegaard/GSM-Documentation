@@ -3,16 +3,17 @@
 The driver reports failures through three sentinel errors — one shared
 lookup sentinel in the `gsmtypes` package and two transaction sentinels in
 the driver package — plus ad-hoc errors created at each failure site.
-Sentinels are matched with `errors.Is`. The
+Sentinels carry identity — match them with `errors.Is`. Everything else is
+an ad-hoc error created where the failure happens: a context wrap or a
+plain `errors.New`, with no identity to match on. The
 [Error Handling](../guides/errors.md) guide documents the handling pattern
-— sentinel plus wrapped call-site context; this page is the enumeration:
-every sentinel, its message, and where the driver returns it.
+— sentinel plus wrapped call-site context; this page is the enumeration.
 
-| Sentinel                   | Message                              | Declared at                          |
-| -------------------------- | ------------------------------------- | ------------------------------------- |
-| `gsmtypes.ErrNotFound`     | `"vertex/edge not found"`             | GSM `gsmtypes/errors.go`              |
-| `driver.ErrNestedTransaction` | `"nested transactions are not supported"` | GSM `gremlin/driver/transaction.go` |
-| `driver.ErrNotInTransaction`  | `"driver is not in a transaction"`    | GSM `gremlin/driver/transaction.go` |
+| Sentinel                   | Message                              | Returned by                        | Declared at                          |
+| -------------------------- | ------------------------------------- | ----------------------------------- | ------------------------------------- |
+| `gsmtypes.ErrNotFound`     | `"vertex/edge not found"`             | `Query.Take`, `Query.ID`            | GSM `gsmtypes/errors.go`              |
+| `driver.ErrNestedTransaction` | `"nested transactions are not supported"` | `Begin`, `Transaction`        | GSM `gremlin/driver/transaction.go` |
+| `driver.ErrNotInTransaction`  | `"driver is not in a transaction"`    | `Commit`, `Rollback`                | GSM `gremlin/driver/transaction.go` |
 
 ## gsmtypes.ErrNotFound
 

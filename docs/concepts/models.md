@@ -7,12 +7,11 @@ of a model struct, how its label is resolved, what `omitempty` does, and the
 full tag family.
 
 Every Go example on this page is embedded from source that compiles against
-the published module; the sources live in the
+the published module. The sources live in the
 [`examples/models`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/models)
-of the documentation repository. The package also carries a live test that
-round-trips the `Member` model below against a Gremlin server and checks the
-stored property keys.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## Struct anatomy
 
@@ -32,8 +31,8 @@ Three details of that shape are worth calling out:
   [Last-Modified Tracking](../guides/last-modified.md) covers.
 - The `gremlin` tag value is the property name as stored in the graph: the
   `Name` field above is stored as `name`.
-- Fields without one of the gremlin tags are invisible to the driver — they
-  are never written to or loaded from properties.
+- Fields without a `gremlin` tag are invisible to the driver — they are
+  never written to or loaded from properties.
 
 Edge models look the same with `gsmtypes.Edge` embedded instead of
 `gsmtypes.Vertex`, and are created with `driver.CreateEdge` — see
@@ -53,23 +52,20 @@ embedding it never blocks the snake-case fallback:
 
 <<< ../../examples/models/models.go#custom-label
 
-`TopicMember` vertices are stored under `member`. `driver.Model[TopicMember]`
+`TopicMember` vertices are stored under `forum_member`. `driver.Model[TopicMember]`
 queries and `driver.Create` pick that label up automatically; raw queries name
 their label explicitly instead — see
-[Raw Gremlin & Debugging](raw-and-debugging.md). Note that
-`TopicMember`'s custom label deliberately collides with `Member`'s default
-`member` label on this page — don't mix the two in one graph.
+[Raw Gremlin & Debugging](raw-and-debugging.md).
 
-## omitempty
+## Field omission with `omitempty`
 
 Add `,omitempty` to a tag to skip a field while it still holds its zero
 value:
 
 <<< ../../examples/models/models.go#omitempty-model
 
-Creating a `Member` without a `Nickname` writes no `nickname` property at all.
-The live test for this package creates exactly such a member, reads the stored
-vertex back with a raw read, and asserts the key is absent.
+Creating a `Member` without a `Nickname` writes no `nickname` property at all
+— the stored vertex simply carries no such key.
 
 The precise rules:
 
@@ -86,8 +82,9 @@ The precise rules:
 
 ## The tag family
 
-Besides `gremlin`, the driver recognizes two more tags. All of them are read
-together with the `gremlin` tag the first time the type is seen.
+Besides `gremlin`, the driver recognizes `gremlinEdge` and
+`gremlinSubTraversal`. All tags are parsed once, the first time the type is
+seen.
 
 | Tag | Role |
 | --- | --- |
@@ -104,7 +101,7 @@ A `gremlinEdge` tag holds the edge label and an optional direction — `out`
 <<< ../../examples/models/models.go#edge-tag
 
 The field is never stored as a property. It is filled on demand:
-`driver.Model[Topic](db).Preload("Subs")` takes the Go field name and issues
+`driver.Model[Topic](db).Preload("Subscribers")` takes the Go field name and issues
 the edge traversal for you — see [Relations & Preload](relations.md).
 
 The `gremlinSubTraversal` tag works the other way around: you supply the
@@ -112,9 +109,9 @@ traversal and attach it to the query under the tag's name.
 
 <<< ../../examples/models/models.go#subtraversal-tag
 
-`driver.Model[Post](db).AddSubTraversal("comment_count", countTraversal)`
-merges the traversal's result into each row under `comment_count` and loads it
-into the field. Like `gremlinEdge` fields, these fields are never written as
+`driver.Model[Post](db).AddSubTraversal("comment_count",
+gremlingo.T__.Out("comment").Count())` merges the traversal's result into each
+row under `comment_count` and loads it into the field. Like `gremlinEdge` fields, these fields are never written as
 properties. A field may carry both a `gremlin` tag and a
 `gremlinSubTraversal` tag; when a result contains both keys, the subtraversal
 value wins. Properties that match no mapped field at all can be captured by

@@ -1,21 +1,25 @@
 # Gremlin to GSM
 
 The typed builders — documented across the
-[concepts](concepts/queries.md) — cover GSM's surface, but plenty of people
-arrive here holding Gremlin they already have. This page converts it,
+[Queries](concepts/queries.md) page — cover GSM's surface, but plenty of
+people arrive here holding Gremlin they already have. This page converts it,
 pattern by pattern: every section pairs the raw Gremlin traversal with the
 GSM code that does the same job.
 
 Every Go example on this page is embedded from source that compiles against
-the published module — the site documents **v0.6.5** — and the sources live
-in the [`examples/gremling2gsm`
-directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/gremling2gsm)
-of the documentation repository. The package's live tests are the bridge
-between the two tabs: each raw traversal and its GSM counterpart run
-against the same seeded data, and the tests assert the two agree — the same
-result IDs for the vertex patterns, the same count and projected values
-for the rest. Where the two sides cannot be compared one-to-one, the
-section says so plainly.
+the published module; the site documents **v0.6.5**. The sources live in the
+[`examples/gremlin2gsm`
+directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/gremlin2gsm)
+of the documentation repository; see [How these docs are verified](reference/verification.md)
+for how the examples are compiled and tested.
+
+Most patterns are honest apples-to-apples conversions: patterns 1–6, 8, and
+9 are compared one-to-one against the same seeded data, and the same inputs
+produce the same results on both sides. Patterns 7 and 10 create their own
+fixtures — the raw `addV` chain builds vertices where `CreateEdge` attaches
+to existing ones, and the two delete paths work on separate throwaway
+vertices — so they are verified on their own terms rather than as a matched
+pair.
 
 ## The patterns' models
 
@@ -24,7 +28,7 @@ All the patterns share one small domain: people, topics, and
 alice@example.com), bob (35), and carol (19); alice and carol subscribe to
 the "graphs" topic over edges with weights 1.5 and 3.0.
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#models
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#models
 
 The `Topics` relation field is used by pattern 8 only: a `gremlinEdge`
 field is not a vertex property — it is never stored, and only `Preload`
@@ -41,11 +45,11 @@ otherwise — `Person` is `person`, `SubscribesTo` is `subscribes_to`.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person")
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-label-scan [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-label-scan [GSM]
 
 :::
 
@@ -54,15 +58,17 @@ g.V().hasLabel("person")
 `Where` adds a property condition — a gremlin property name, a comparator
 operator, and a value — and `comparator.EQ` becomes a `has(key, value)`
 step. `Take` returns the first result, or the `gsmtypes.ErrNotFound`
-sentinel when there is none, which you match with `errors.Is`.
+sentinel when there is none, which you match with `errors.Is`. The raw side
+stops the stream with `.limit(1)`; a typed `Take` miss returns the sentinel,
+while a raw miss surfaces the server's error instead.
 
 ::: code-group
 
-```text [Raw Gremlin]
-g.V().hasLabel("person").has("email", "alice@example.com")
+```groovy [Raw Gremlin]
+g.V().hasLabel("person").has("email", "alice@example.com").limit(1)
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-equality [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-equality [GSM]
 
 :::
 
@@ -72,19 +78,19 @@ The comparator operators map onto the matching Gremlin predicates:
 `comparator.GT` becomes `has(age, gt(…))`, `IN` becomes `within`, and
 `CONTAINS` becomes `containing`.
 
-One caveat, pinned by the Queries package's live test: `CONTAINS` matches
-only with a string value — given anything else the driver adds no step at
-all, so the condition silently drops instead of matching nothing.
+One caveat: `CONTAINS` matches only with a string value — given anything
+else the driver adds no step at all, so the condition silently drops instead
+of matching nothing.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person").has("age", gt(25))
 g.V().hasLabel("person").has("name", within("alice", "carol"))
 g.V().hasLabel("person").has("name", containing("li"))
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-comparators [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-comparators [GSM]
 
 :::
 
@@ -92,18 +98,18 @@ g.V().hasLabel("person").has("name", containing("li"))
 
 `OrderBy` fixes the order and `Range` slices the result stream — the lower
 bound is inclusive, the upper bound exclusive, so `Range(0, 2)` keeps
-positions 0 and 1. `Limit(n)` is the counterpart of the raw `limit(n)`, and
-`Offset` skips results before them; the paging steps have their own rules
-(`Range` is ignored when `Offset` was set first), covered on the
-[Queries](concepts/queries.md) page.
+positions 0 and 1. `Limit(n)` is the raw `limit(n)`'s counterpart, and
+`Offset(n)` skips results before the limit applies. The paging steps interact
+rather than compose cleanly (`Range` is ignored when `Offset` was set first);
+the full rules are on the [Queries](concepts/queries.md) page.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person").order().by("name").range(0, 2)
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-range [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-range [GSM]
 
 :::
 
@@ -115,28 +121,27 @@ first and logs a warning.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person").order().by("name")
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-order [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-order [GSM]
 
 :::
 
 ## 6. Count
 
-`Count()` returns the number of matching vertices. One caveat, pinned by
-the Queries package's live test: `Count` counts the stream the query's
-paging steps produce — a `Count()` after `Limit(5)` returns 5, not the
-label total.
+`Count()` returns the number of matching vertices. One caveat: `Count`
+counts the stream the query's paging steps produce — a `Count()` after
+`Limit(5)` returns 5, not the label's full population.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person").count()
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-count [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-count [GSM]
 
 :::
 
@@ -151,24 +156,23 @@ the edge struct.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.addV("person").property("name", "erin").as("erin").
   addV("topic").property("title", "gremlin").as("t").
   addE("subscribes_to").from("erin").to("t").
   property("weight", 1.5)
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-create-edge [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-create-edge [GSM]
 
 :::
 
-The live test runs both sides: the chain above executes against the server
-and creates its edge, and `CreateEdge` creates another between seeded
-vertices. For each, raw reads scoped to this test's vertices confirm the
-edge exists under the `subscribes_to` label with its weight — the
-round-trip is what the test pins.
+The two sides start differently by design: the raw chain creates its
+vertices inline, while `driver.CreateEdge` attaches an edge to vertices that
+already exist. In ordinary Go code the GSM path is the one that fits — the
+endpoint models are in hand, and the edge follows them.
 
-## 8. Walking out, in, or both
+## 8. Walking adjacency and projecting values
 
 A raw `out(...)` step walks the adjacency, and `values(...)` then projects
 a scalar off each neighbor. GSM has no scalar-projection step for this —
@@ -182,19 +186,18 @@ want the scalars themselves rather than models, `db.G()` is the tool.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person").has("name", "alice").out("subscribes_to").values("title")
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-preload [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-preload [GSM]
 
 :::
 
-The live test still compares the two sides: it runs the raw traversal and
-the `Preload` query against the same data and asserts the preloaded topics
-carry exactly the titles the raw walk returned. That equivalence is the
-honest fallback — the GSM side answers with topic models, not a list of
-strings.
+The equivalence is in the titles, not the shapes: the raw walk returns a
+flat list of strings, while `Preload` loads topic models. Reach for the raw
+step when you want scalars, and for the relation when you want to keep
+working in models.
 
 ## 9. Sub-traversals: project counts onto rows
 
@@ -203,19 +206,19 @@ The raw side is `project(...)`: named result fields, each filled by a
 `subscribes_to` edges. On the GSM side, a `gremlinSubTraversal`-tagged
 field names the slot, and `AddSubTraversal` attaches the traversal under
 that name; it runs once per result row, and the field is never stored as a
-property. The live test asserts both sides produce the same per-person
-counts.
+property. Both sides produce the same per-person counts; the raw slot is
+`subscribed`, while the tag here is `subscribed_count`.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person").
   project("name", "subscribed").
   by("name").
   by(out("subscribes_to").count())
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-sub-traversal [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-sub-traversal [GSM]
 
 :::
 
@@ -223,16 +226,16 @@ g.V().hasLabel("person").
 
 `Delete` drops every element the query matches — the conditions are the
 blast radius, and a `Delete` on a query with no conditions drops the entire
-label. The live test runs both drops against a throwaway vertex and
-asserts each leaves nothing behind.
+label. Both sides delete outright — the query's conditions are the blast
+radius either way.
 
 ::: code-group
 
-```text [Raw Gremlin]
+```groovy [Raw Gremlin]
 g.V().hasLabel("person").has("name", "dave").drop()
 ```
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#pattern-delete [GSM]
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#pattern-delete [GSM]
 
 :::
 
@@ -241,10 +244,9 @@ g.V().hasLabel("person").has("name", "dave").drop()
 The patterns above cover the shapes GSM's builders reach. These four stay
 raw — or half-raw — when they don't, and each is covered in depth on
 [Raw Gremlin & Debugging](concepts/raw-and-debugging.md). They are
-compile-verified illustrations rather than part of the pattern-matching
-tests:
+compile-checked illustrations rather than part of the pattern tests:
 
-<<< ../examples/gremling2gsm/gremling2gsm.go#raw-toolkit
+<<< ../examples/gremlin2gsm/gremlin2gsm.go#raw-toolkit
 
 In rough order of how much you give up:
 
@@ -260,24 +262,16 @@ In rough order of how much you give up:
 
 ## A note on valueMap and elementMap
 
-Typed reads fetch rows through the `valueMap` projection the driver
-appends when a query loads rows. The raw side's `RawQuery.Next` reads the
-first result through a different step — Gremlin's `elementMap()`
-(`raw_query.go:57`). The marked note below is where that distinction
-becomes consequential.
+Typed reads fetch rows through the `valueMap` projection the driver appends
+when a query loads rows; `RawQuery.Next` reads through Gremlin's
+`elementMap()` instead. On TinkerPop 3.7.4 both deliver multi-valued
+properties intact.
 
-> **Forward-looking (not v0.6.5 behavior):** on the published v0.6.5,
-> `RawQuery.Next` reads the first result through Gremlin's `elementMap()`
-> step (`raw_query.go:57`). Against the TinkerPop 3.7.4 server this site
-> documents, that delivers multi-valued properties intact — the Raw page's
-> live test pins exactly this. On 3.8.x servers, `elementMap()` collapses
-> multi-valued SET-cardinality properties to the last value written, and
-> GSM's unreleased 3.8.x work addresses that by re-routing `Next` through
-> the same value-map projection the typed read path uses (branch commit
-> `42f8134` — on no release). Neither the collapse nor the fix is behavior
-> of the version this site documents; see
-> [Raw Gremlin & Debugging](concepts/raw-and-debugging.md) for the full
-> note.
+> **Forward-looking (not v0.6.5 behavior):** TinkerPop 3.8.x changes how
+> `elementMap()` collapses multi-valued SET-cardinality properties; GSM's
+> 3.8.x support re-routes `RawQuery.Next` through the typed value-map
+> projection. That behavior is outside this site's coverage — see
+> [Version notes](reference/compatibility.md).
 
 ## Where to next
 

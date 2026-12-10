@@ -4,16 +4,19 @@
 
 `driver.Open(url string, config ...Config) (*GremlinDriver, error)`
 
+Only the first `Config` argument is used; any further arguments are
+ignored (GSM `gremlin/driver/driver.go`, `Open`).
+
 The `Config` struct has four fields (GSM `gremlin/driver/driver.go`,
 `Config`). All of them are optional; the table below summarizes, and the
 sections that follow give the detail.
 
-| Field                    | Type                                          | Purpose                                                    |
-| ------------------------ | --------------------------------------------- | ---------------------------------------------------------- |
-| `Driver`                 | `DatabaseDriver` (`Gremlin` / `Neptune`)      | Selects the property-cardinality behavior for slice values |
-| `IDGenerator`            | `func() any`                                  | Supplies element IDs at create time                        |
-| `GremlinConnectionSettings` | `func(*gremlingo.DriverRemoteConnectionSettings)` | Auth, TLS, and connection tuning for the Gremlin connection |
-| `Logger`                 | `log.Logger`                                  | Replaces the driver's default logger                       |
+| Field                    | Type                                          | Default                                                  | Purpose                                                    |
+| ------------------------ | --------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------------------- |
+| `Driver`                 | `DatabaseDriver` (`Gremlin` / `Neptune`)      | `Gremlin` with no `Config`; `""` (non-Neptune) when a `Config` is passed unset | Selects the property-cardinality behavior for slice values |
+| `IDGenerator`            | `func() any`                                  | `nil` — the server assigns IDs                           | Supplies element IDs at create time                        |
+| `GremlinConnectionSettings` | `func(*gremlingo.DriverRemoteConnectionSettings)` | `nil` — plain connection                              | Auth, TLS, and connection tuning for the Gremlin connection |
+| `Logger`                 | GSM's `log.Logger` (interface)                | `nil` — builds the default logger                        | Replaces the driver's default logger                       |
 
 ## Driver
 
@@ -30,8 +33,9 @@ creates, list cardinality for slice updates.
 ## IDGenerator
 
 `IDGenerator` is consulted on every create the driver runs — vertices and
-edges — and the value it returns becomes the vertex's ID; a generator that
-returns `nil` leaves the ID to the server (GSM `gremlin/driver/create.go`,
+edges — and the value it returns becomes the element's ID: the vertex ID
+on vertex creates, the edge ID on edge creates. A generator that returns
+`nil` leaves the ID to the server (GSM `gremlin/driver/create.go`,
 `createVertex`; `gremlin/driver/edge.go`, `createEdge`, the create path
 behind `CreateEdge` and an ID-less `SaveEdge`). The guide
 [IDs](../guides/ids.md) covers the mechanism and its constraints in full:
@@ -63,8 +67,9 @@ type implementing the four printf methods — `Debugf`, `Infof`, `Warnf`,
 `nil`, the driver builds the default logger, which is configured by the
 `GSM_LOG_LEVEL` and `NO_COLOR` environment variables. A custom logger
 receives the driver's records as-is and never sees those variables. The
-[Logger](../guides/logger.md) guide covers both adapters — `log.NewSlogLogger`
-for `log/slog` setups and hand-rolled wrappers — in full. See also
+[Logger](../guides/logger.md) guide covers both adapters — `gsmlog.NewSlogLogger`
+(GSM's `log` package, imported as `gsmlog`) for `log/slog` setups and
+hand-rolled wrappers — in full. See also
 [Environment Variables](environment.md).
 
 ## Defaults and the zero value

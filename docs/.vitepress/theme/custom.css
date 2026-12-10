@@ -1,8 +1,7 @@
-/* Home-page CTA buttons — converted from the MkDocs `{: .md-button }`
-   attr_list markup in index.md. The `.vp-doc` prefix outranks the default
-   theme's `.vp-doc a` link rules. Colors come from VitePress' --vp-c-*
-   variables, which swap per color scheme, so the buttons read correctly
-   in both light and dark mode. */
+/* Home-page CTA buttons. The `.vp-doc` prefix outranks the default theme's
+   `.vp-doc a` link rules. Colors come from VitePress' --vp-c-* variables,
+   which swap per color scheme, so the buttons read correctly in both light
+   and dark mode. */
 
 .vp-doc a.gsm-cta {
   display: inline-block;

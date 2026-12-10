@@ -10,7 +10,7 @@ import (
 
 // #region slog-logger
 // OpenWithSlog routes the driver's logs through an application's own
-// *slog.Logger: log.NewSlogLogger adapts it to the driver's Logger
+// *slog.Logger: gsmlog.NewSlogLogger adapts it to the driver's Logger
 // interface, keeping your handlers, attributes, and output destination.
 // Passing nil falls back to slog.Default().
 func OpenWithSlog(url string, l *slog.Logger) (*driver.GremlinDriver, error) {

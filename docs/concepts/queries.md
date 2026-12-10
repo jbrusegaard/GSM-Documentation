@@ -7,12 +7,11 @@ paging, running a query with `Find` / `Take` / `Count`, lookups by graph ID,
 sub-traversals, and reusable scopes.
 
 Every Go example on this page is embedded from source that compiles against
-the published module — the site documents **v0.6.5** — and the sources live in
-the [`examples/queries`
+the published module; the site documents **v0.6.5**. The sources live in the
+[`examples/queries`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/queries)
-of the documentation repository. The package's live tests run every example
-against a Gremlin server and pin the documented behavior, including the
-caveats called out below.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## Starting a query
 
@@ -36,17 +35,15 @@ a value.
 <<< ../../examples/queries/queries.go#where-eq
 
 The `comparator` package supplies the operators — `EQ`, `NEQ`, `GT`, `GTE`,
-`LT`, `LTE`, `IN`, `CONTAINS`, and `WITHOUT` — and each maps onto its
-Gremlin equivalent: `EQ` becomes a `has(field, value)` step, the ordering
-operators become the matching `P` predicate, and `IN` / `WITHOUT` become
-`within` / `without`. A slice passed to `IN` or `WITHOUT` is expanded into
-its elements; a non-slice value is treated as a one-element list.
-`CONTAINS` carries one caveat: it applies only when the value is a string —
-a non-string value adds no condition, and the query runs without error. Two
-special cases: `Where("id", comparator.EQ, x)` matches on the graph ID
-rather than a property, and a value implementing `gsmtypes.SerializerType`
-is serialized first, so the condition compares against the stored
-representation of a custom-serialized property.
+`LT`, `LTE`, `CONTAINS`, `IN`, and `WITHOUT` — and each maps onto its
+Gremlin equivalent; [Comparator Operators](../reference/operators.md) has
+the full table, including the `CONTAINS` string-only caveat and the silent
+no-op for unrecognized values. A slice passed to `IN` or `WITHOUT` is
+expanded into its elements; a non-slice value is treated as a one-element
+list. Two special cases: `Where("id", comparator.EQ, x)` matches on the
+graph ID rather than a property, and a value implementing
+`gsmtypes.SerializerType` is serialized first, so the condition compares
+against the stored representation of a custom-serialized property.
 
 Chained conditions are combined with AND — a result must satisfy every
 `Where` on the query:
@@ -59,14 +56,11 @@ driver; it is appended to the query verbatim as a `where(...)` step.
 
 <<< ../../examples/queries/queries.go#where-traversal
 
-> **Forward-looking (not v0.6.5 behavior):** raw queries also expose
-> `Has(key, value)` — see
-> [Raw Gremlin & Debugging](raw-and-debugging.md). On v0.6.5 the value is
-> passed through to the server's `has` step as-is. TinkerPop 3.8 removed the
-> server-side form that accepted a traversal as a property value, and
-> GSM's unreleased 3.8.x work adds a client-side guard that rejects
-> traversal values there; neither the removal nor the guard exists in the
-> version this site documents.
+> **Forward-looking (not v0.6.5 behavior):** TinkerPop 3.8 removed the
+> server-side `has` form that accepted a traversal as a property value. Raw
+> queries on GSM v0.6.5 pass such a value to the server as-is; 3.8.x support
+> is outside this site's coverage — see
+> [Version notes](../reference/compatibility.md).
 
 ## Selecting fields
 
@@ -79,14 +73,12 @@ vertex ID is always included.
 Fields that are not fetched never leave the server, so they stay at their
 zero values on the loaded structs.
 
-One caveat about `Select`'s warning: the driver logs "Select was already
-defined secondary select will override original select!" — but the check
-that produces it is inverted relative to that message. The warning fires
-only when the query started with *no* pre-selected fields, which happens
-for models that collect unmapped properties and for models with no tagged
-fields at all; for an ordinary tagged model it never fires, not even when
-`Select` is called repeatedly and silently replaces the previous
-selection. The package's live test pins both directions.
+`Select` logs "Select was already defined secondary select will override
+original select!" when the query started with *no* pre-selected fields —
+which happens for models that collect unmapped properties and for models
+with no tagged fields at all. For an ordinary tagged model the warning never
+fires, even when `Select` is called repeatedly and replaces the previous
+selection.
 
 ## Label scoping
 
@@ -103,9 +95,8 @@ labels, so one query can read vertices stored under different labels.
 <<< ../../examples/queries/queries.go#dedup
 
 Vertex lookups by ID can surface the same vertex more than once — passing
-the same ID twice is enough — and the live test shows the difference: the
-unduplicated query returns one row per ID occurrence, `Dedup` returns one
-row per vertex.
+the same ID twice is enough. Without `Dedup` the query returns one row per
+ID occurrence; with it, one row per vertex.
 
 ## Ordering, limits, and paging
 
@@ -121,18 +112,18 @@ first and logs a warning.
 
 `Offset` skips results, and `Range` slices the result stream — the lower
 bound is inclusive, the upper bound exclusive, so `Range(1, 3)` returns
-positions 1 and 2. The two are mutually exclusive: when `Offset` was set
-first, `Range` is ignored — the driver logs "Range should not be used with
-offset! It will be ignored." and drops the range rather than combining the
-two. The live test pins this. For skip-and-take paging, use `Offset` with
-`Limit`.
+positions 1 and 2. They interact rather than compose cleanly: calling
+`Range` after `Offset` logs "Range should not be used with offset! It will
+be ignored." and drops the range; calling `Offset` after `Range` keeps both
+— the skip applies, then the range to the remaining stream. For
+skip-and-take paging, use `Offset` with `Limit`.
 
 <<< ../../examples/queries/queries.go#offset-range
 
 The steps are applied in a fixed order — ordering, then offset, then limit,
 then range — and `Count` counts the stream those steps produce, not the
-label. A `Count()` after `Limit(5)` returns 5, not the total number of
-matches; the same holds for `Offset` and `Range`. The live test pins this.
+label's full population. A `Count()` after `Limit(5)` returns 5, not the
+total number of matches; the same holds for `Offset` and `Range`.
 
 ## Running a query
 
@@ -175,9 +166,9 @@ per result row, with its value merged into that row.
 <<< ../../examples/queries/queries.go#sub-traversal
 
 The key you pass must match the `gremlinSubTraversal` tag on the field.
-`AddSubTraversals` attaches several traversals at once from a map with the
-same semantics. The live test subscribes two of the three people to the
-"graphs" topic and asserts the per-row counts.
+`AddSubTraversals` attaches several traversals from a map with the same
+semantics. The traversal runs once per row, so the value reflects each
+vertex's own neighborhood — not a global count.
 
 ## Scopes
 
@@ -188,7 +179,7 @@ that function type, and `Scopes` applies scopes in order.
 <<< ../../examples/queries/queries.go#scopes
 
 Nil scopes — and scopes that return nil — are ignored, so one bad scope
-cannot drop the rest of the chain; the live test asserts this.
+cannot drop the rest of the chain.
 
 ## A note on numbers in string fields
 
@@ -201,9 +192,9 @@ exception is `byte`, which converts as a character: `byte('A')` loads as
 
 <<< ../../examples/queries/queries.go#age-view
 
-The reverse is deliberately not silent: a string property loaded into an
-integer field leaves the field at its zero value rather than parsing the
-digits. The live test pins the numeric direction against the server.
+The reverse direction is not converted: a string property loaded into an
+integer field is skipped, and the field keeps its zero value. No error is
+returned.
 
 ## Where to next
 

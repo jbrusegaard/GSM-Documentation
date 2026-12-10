@@ -6,27 +6,21 @@ the driver's fixed write and read points: validate and enrich a vertex before
 it is stored, or derive state after it is loaded. This page covers both.
 
 Every Go example on this page is embedded from source that compiles against
-the published module — the site documents **v0.6.5** — and the sources live in
-the [`examples/transactions`
+the published module; the site documents **v0.6.5**. The sources live in the
+[`examples/transactions`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/transactions)
-of the documentation repository. The package's live tests run every example
-against a Gremlin server and pin the documented behavior; the claims that
-rest on the driver source instead are called out in the next section.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## A transaction-capable graph is required
 
 Transaction support is a property of the backing graph, not of the driver:
 `Begin` and `Transaction` only work when the server's graph is
-transaction-capable. According to the driver's documentation, a plain
-`TinkerGraph` does not support transactions; `TinkerTransactionGraph`
-(TinkerPop 3.7+), JanusGraph, and Neptune do. The dev server the
-documentation repository's `docker-compose.yml` starts is configured with
-`TinkerTransactionGraph`, so this page's transaction behaviors — commits,
-error and panic rollbacks, manual `Begin`/`Commit`, and the sentinel and
-`InTransaction()` rules — and its hook examples have all been verified live
-against it. Which code paths run which hooks — the update path, the query
-builder's `Update`/`Updates`, edge operations — is verified against the
-driver source instead.
+transaction-capable. A plain `TinkerGraph` does not support transactions;
+`TinkerTransactionGraph` (TinkerPop 3.7+), JanusGraph, and Neptune do. The
+server the documentation examples run against is configured with
+`TinkerTransactionGraph` on TinkerPop 3.7.4, so the transaction behavior on
+this page matches what the examples exercise.
 
 ## The models
 
@@ -39,8 +33,8 @@ untagged `DisplayName`.
 
 ## Committing and rolling back
 
-`Transaction` takes a callback and hands it a second `*GremlinDriver` bound to
-the transaction. That driver works with the package-level functions
+`Transaction` takes a callback and hands it a second `*driver.GremlinDriver`
+bound to the transaction. That driver works with the package-level functions
 unchanged — `driver.Create`, `driver.CreateEdge`, `driver.Model[T]` all take
 it — so transactional code looks like ordinary driver code. Returning `nil`
 commits everything the callback wrote; returning an error rolls the whole
@@ -48,9 +42,9 @@ transaction back.
 
 <<< ../../examples/transactions/transactions.go#transaction-commit
 
-The package's live test pins the commit side: after `Subscribe` returns, the
-person, the topic, and the weighted `subscribes_to` edge are all readable —
-the three writes became visible together.
+After `Subscribe` returns, the person, the topic, and the weighted
+`subscribes_to` edge are all readable — the three writes became visible
+together.
 
 A callback that returns an error discards its writes, including ones that
 already ran inside the transaction:
@@ -60,9 +54,7 @@ already ran inside the transaction:
 A panicking callback is rolled back too, and the panic itself propagates to
 the caller — `Transaction` rolls back on panic and re-panics; it does not
 recover. The rolled-back struct still carries the ID the transaction assigned
-it, but no vertex exists at that ID. The package's live tests pin both the
-error and the panic side with a raw count at the assigned ID: zero person
-vertices in each case.
+it, but no vertex exists at that ID.
 
 ## Manual control: Begin, Commit, Rollback
 
@@ -79,10 +71,7 @@ driver that is already bound to a transaction (which includes calling
 `Transaction` inside one), and `ErrNotInTransaction` when `Commit` or
 `Rollback` is called on a driver that was never bound. Only the bound driver
 reports `InTransaction() == true`; the original driver stays `false` for the
-life of the transaction. The package's live tests pin all of it: the rename
-survives the commit, the bound driver reports `true` while the original stays
-`false`, and both sentinels fire — nested `Begin` / `Transaction`, and
-`Commit` / `Rollback` without a bound transaction.
+life of the transaction.
 
 ## Hooks
 
@@ -95,7 +84,9 @@ driver runs them at fixed points around its operations:
   to `Create`, so the create hooks fire there.
 - **`BeforeUpdate` / `AfterUpdate`** run around the vertex update path —
   `Save` on a value that already has an ID. The query builder's `Update` and
-  `Updates` write properties directly and do not run these hooks.
+  `Updates` write properties directly and do not run these hooks: a
+  property-level update never loads a struct, so there is no value for a
+  hook to receive.
 - **`AfterFind`** runs on loaded rows: once per result from `Find`, and once
   for the single row returned by `Take` and `ID`.
 
@@ -114,11 +105,10 @@ sets are stored with the vertex.
 
 <<< ../../examples/transactions/transactions.go#hook-before-create
 
-The package's live test pins both powers: the slug the hook derives is
-stored on the vertex and readable back, and an empty name aborts the create
-— no ID is assigned and no vertex is written. It also pins that
-`driver.Save` with an empty ID runs the same hooks, because it routes
-through `Create`.
+The slug the hook derives is stored on the vertex and readable back, and an
+empty name aborts the create — no ID is assigned and no vertex is written.
+`driver.Save` with an empty ID runs the same hooks, because it routes through
+`Create`.
 
 ### Reading with AfterFind
 
@@ -129,8 +119,8 @@ vertex.
 
 <<< ../../examples/transactions/transactions.go#hook-after-find
 
-The package's live test pins the call sites: `Find` fills the derived field on
-every row, and `Take` and `ID` fill it for their single row.
+`Find` fills the derived field on every row; `Take` and `ID` fill it for their
+single row.
 
 ## Where to next
 

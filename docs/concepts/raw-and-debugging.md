@@ -8,12 +8,11 @@ covers the debugging knobs — `GSM_DEBUG`, `GSM_LOG_LEVEL`, and `NO_COLOR` —
 and how to hand the driver your own logger.
 
 Every Go example on this page is embedded from source that compiles against
-the published module — the site documents **v0.6.5** — and the sources live
-in the [`examples/raw`
+the published module; the site documents **v0.6.5**. The sources live in the
+[`examples/raw`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/raw)
-of the documentation repository. The package's live tests run every example
-against a Gremlin server and pin the behaviors they cover; statements the
-tests do not pin are verified against the published v0.6.5 source.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## The examples' models
 
@@ -46,16 +45,13 @@ stored traversal is cleared. Running the same `RawQuery` object again
 restarts from the bare label scan — the `Has` and `Where` steps are not
 re-applied, so build a fresh query per call the way the examples do.
 
-> **Forward-looking (not v0.6.5 behavior):** on the published v0.6.5,
-> `RawQuery.Next` reads the first result through Gremlin's `elementMap()`
-> step. Against the TinkerPop 3.7.4 server this site documents, that
-> delivers multi-valued properties intact — the example package's live test
-> `TestRawNextKeepsMultiValuedOn374` pins exactly this. On 3.8.x servers,
-> `elementMap()` collapses multi-valued SET-cardinality properties to the
-> last value written, and GSM's unreleased 3.8.x work addresses that by
-> re-routing `Next` through the same value-map projection the typed read
-> path uses (branch commit `42f8134` — on no release). Neither the collapse
-> nor the fix is behavior of the version this site documents.
+> **Forward-looking (not v0.6.5 behavior):** this site documents GSM v0.6.5
+> against TinkerPop 3.7.4, where `RawQuery.Next` reads through
+> `elementMap()` and delivers multi-valued properties intact. TinkerPop 3.8.x
+> changes how `elementMap()` collapses multi-valued SET-cardinality
+> properties; GSM's 3.8.x support re-routes `Next` through the typed
+> value-map projection instead. Both are outside this site's coverage — see
+> [Version notes](../reference/compatibility.md).
 
 ## Narrowing a raw query
 
@@ -66,12 +62,11 @@ runs until `Next` or `ToList` is called.
 
 <<< ../../examples/raw/raw.go#raw-where
 
-> **Forward-looking (not v0.6.5 behavior):** GSM's unreleased 3.8.x work
-> adds a client-side guard that rejects traversal values in `Has`, pointing
-> at `Where` instead; TinkerPop 3.8 also removed the server-side form that
-> accepted a traversal as a property value. Neither the removal nor the
-> guard exists in the version this site documents — see also the note on
-> [Queries](queries.md).
+> **Forward-looking (not v0.6.5 behavior):** TinkerPop 3.8 removed the
+> server-side `has` form that accepted a traversal as a property value, and
+> GSM's 3.8.x support adds a client-side guard that rejects traversal values,
+> pointing at `Where` instead. Neither behavior exists in the version this
+> site documents — see [Version notes](../reference/compatibility.md).
 
 ## Starting a typed query somewhere else: PreQuery
 
@@ -85,17 +80,15 @@ filter, value-map read, and hooks, and still loads `Person` structs.
 
 A nil traversal is ignored, and `PreQuery` cannot be combined with the edge
 endpoint steps `From` / `To` — the query builder rejects both orderings
-before anything is sent, which the package's live test pins. See
-[Edges](edges.md) for `From` / `To` themselves.
+before anything is sent. See [Edges](edges.md) for `From` / `To` themselves.
 
 ## The db.G() escape hatch
 
 `db.G()` hands out the driver's traversal source — the same source the model
 queries start from — for plain gremlingo traversals. The results are raw
-gremlingo results: no label scoping, no struct loading, no hooks. This is
-also where cleanup code lives in the example package's tests, because
-dropping a vertex or edge by ID reads most naturally as a one-line
-traversal.
+gremlingo results: no label scoping, no struct loading, no hooks. Dropping a
+vertex or edge by ID often reads most naturally as a one-line traversal on
+`db.G()`.
 
 <<< ../../examples/raw/raw.go#g-escape
 
@@ -122,9 +115,7 @@ predictable. In rough order of how much you give up:
 ## Inspecting queries with GSM_DEBUG
 
 Set `GSM_DEBUG` to exactly `true` and the driver logs every traversal it is
-about to send, one `INFO` line per query. The lines below are captured from
-the example package's live test run (lines from adjacent runs; format
-representative):
+about to send, one `INFO` line per query. Example output:
 
 ```console
 2026-12-09 11:13:32 INFO Opening driver with url: ws://localhost:8182/gremlin
@@ -144,9 +135,7 @@ outside it.
 Three details worth knowing:
 
 - `GSM_DEBUG` is read once, when the driver is opened. Setting it later in
-  the process changes nothing for drivers already open — the package's live
-  test pins this: a driver opened before the variable is set logs no dumps,
-  and one opened after it does.
+  the process changes nothing for drivers already open.
 - Only the exact string `true` enables it; `1`, `TRUE`, or any other value
   leaves it off.
 - The line is an `INFO` record, so `GSM_LOG_LEVEL=warn` (below) hides it.
@@ -176,10 +165,10 @@ the example captures the lines the driver logs, starting with the
 <<< ../../examples/raw/raw.go#custom-logger
 
 If your application already runs on `log/slog`, you do not have to write the
-adapter yourself: `log.NewSlogLogger` wraps a `*slog.Logger` into the
-driver's `Logger` interface, keeping your handlers, attributes, and output
-destination. Passing it nil falls back to `slog.Default()`. The package's
-live test pins both loggers: each captured the driver's opening line.
+adapter yourself: `gsmlog.NewSlogLogger` (GSM's `log` package, imported as
+`gsmlog`) wraps a `*slog.Logger` into the driver's `Logger` interface, keeping
+your handlers, attributes, and output destination. Passing it nil falls back
+to `slog.Default()`.
 
 ## Where to next
 

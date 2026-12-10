@@ -1,4 +1,4 @@
-package gremling2gsm
+package gremlin2gsm
 
 import (
 	"fmt"

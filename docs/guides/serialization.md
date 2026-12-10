@@ -1,11 +1,14 @@
 # Serialization
 
-Gremlin property values must be primitives — a map or a nested struct has no
-native representation on a vertex property. `gsmtypes.SerializerType` lets a
-field type convert itself into a string before it is written, and
-`gsmtypes.DeserializerType` converts the stored value back into the field
-when results are loaded. Implementing both on the same type gives the field
-a full JSON round-trip through the graph.
+A vertex property holds one serializable value, and GSM writes a tagged
+field as that value. `gsmtypes.SerializerType` lets a field type choose its
+stored form — for a map or nested struct, typically a JSON string — before
+it is written, and `gsmtypes.DeserializerType` converts the stored value
+back into the field when results are loaded. Implementing both on the same
+type gives the field a full JSON round-trip through the graph.
+
+_Requires GSM v0.6.5 and a driver opened as described in
+[Getting Started](../getting-started.md)._
 
 ## The serializer pair
 
@@ -47,11 +50,10 @@ returned wrapped with the property name, so you can tell which field failed.
 
 <<< ../../examples/guides/serialization.go#roundtrip
 
-The live test runs exactly `RoundTripService` against a Gremlin server and
-asserts both directions: the loaded `Attributes` field equals the map that
-went in (`{"env": "prod"}`), and a raw read of the stored vertex shows the
-`attributes` property as the JSON string `{"env":"prod"}` — a string, not a
-map.
+After `RoundTripService` runs, the loaded `Attributes` field equals the map
+it was created with (`{"env": "prod"}`), while a raw read of the stored
+vertex shows the `attributes` property as the JSON string `{"env":"prod"}`
+— the map is stored as a string, never as a structured property.
 
 A few more rules worth knowing:
 

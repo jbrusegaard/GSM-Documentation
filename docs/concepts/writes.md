@@ -2,18 +2,17 @@
 
 This page covers the write side of the driver: `driver.Create` and
 `driver.Save` for storing whole models, the targeted `Query.Update` /
-`Query.Updates` property writes, `RemoveProperty` / `RemoveProperties`, and
-`Query.Delete` — plus the two behaviors that surprise people most: how slice
-properties are written on the different paths, and when `last_modified` is
-refreshed.
+`Query.Updates` property writes, `Query.RemoveProperty` /
+`Query.RemoveProperties`, and `Query.Delete` — plus two behaviors worth
+understanding: how slice properties are written on the different paths, and
+when `last_modified` is refreshed.
 
 Every Go example on this page is embedded from source that compiles against
-the published module — the site documents **v0.6.5** — and the sources live in
-the [`examples/writes`
+the published module; the site documents **v0.6.5**. The sources live in the
+[`examples/writes`
 directory](https://github.com/jbrusegaard/GSM-Documentation/tree/main/examples/writes)
-of the documentation repository. The package's live tests run every example
-against a Gremlin server and pin the documented behavior, including the
-caveats called out below.
+of the documentation repository; see [How these docs are verified](../reference/verification.md)
+for how the examples are compiled and tested.
 
 ## Creating
 
@@ -35,8 +34,8 @@ Slice fields need care on this path — see
 
 ## Saving
 
-`driver.Save` is the branch on the graph ID: no ID yet, it creates the vertex
-(and assigns the ID); ID set, it updates that vertex in place.
+`driver.Save` branches on the graph ID: with no ID it creates the vertex (and
+assigns the ID); with an ID it updates that vertex in place.
 
 <<< ../../examples/writes/writes.go#save-create-vs-update
 
@@ -64,8 +63,7 @@ same traversal.
 
 Keys must match the model's `gremlin` tags. Validation happens up front: if
 any key is unknown — or is `id` — the call fails with an error naming the key
-and **nothing** is written, not even the valid keys. The package's live test
-pins this for both `Updates` and `RemoveProperties`.
+and **nothing** is written, not even the valid keys.
 
 Values implementing `gsmtypes.SerializerType` are serialized before being
 written, matching the save path — see the
@@ -73,17 +71,12 @@ written, matching the save path — see the
 unwrapped: the value behind the pointer is written, so a `*[]string` replaces
 the slice per element like a plain slice does. A nil pointer behaves like the
 plain nil it stands in for: a nil pointer to a slice field drops the
-property, and a nil pointer to a scalar field writes a single null value —
-the live test pins both directions.
+property, and a nil pointer to a scalar field writes a single null value.
 
-> **Note — set semantics.** The doc comments on `Update` / `Updates` say
-> slices "will be updated as `Cardinality.Set`" and maps "as
-> `Cardinality.Set` with keys as the value of the property". The code does
-> neither on the default driver: slice elements are written with
-> `Cardinality.List` (`Cardinality.Set` applies only when the driver is
-> configured for Neptune), and a map value is written as a **single property
+> **Note — set semantics.** On the default driver, slice elements are written
+> with `Cardinality.List`; `Cardinality.Set` applies only when the driver is
+> configured for Neptune. A map value is written as a **single property
 > value** — the whole map replaces the old value, with no per-key semantics.
-> The package's live tests pin both behaviors.
 
 ## Slice properties
 
@@ -104,13 +97,13 @@ The consequence: after `Create` with `Tags: []string{"alpha", "beta"}`, a
 filter like `Where("tags", comparator.EQ, "alpha")` matches nothing, because
 the stored value is one list, not two elements. After an `Update` of the same
 value, it matches. A `Save` with the ID set then flips the property back to
-the whole-list form. The package's live test pins every step of that cycle.
+the whole-list form.
 
 ## Removing properties
 
-`RemoveProperty` drops the property — the key and all of its values — from
-every vertex the query matches; `RemoveProperties` does the same for several
-names in one traversal. Every other property is left untouched. Names are
+`Query.RemoveProperty` drops the property — the key and all of its values —
+from every vertex the query matches; `Query.RemoveProperties` does the same
+for several names in one traversal. Every other property is left untouched. Names are
 validated up front like update keys: an unknown name or `id` fails the call
 and removes nothing.
 
@@ -121,9 +114,9 @@ and removes nothing.
 Updating with nil is removal-adjacent but not the same mechanism. Passing nil
 to `Update` takes two different paths depending on the field: a nil slice
 value — or a nil pointer to a slice — makes the driver drop the property in
-the same traversal, exactly like `RemoveProperty`; a nil scalar is written as
-a single null value, and on the Gremlin 3.7.4 server this site documents, a
-property written with a null value ends up removed. In observable terms both
+the same traversal, exactly like `Query.RemoveProperty`; a nil scalar is
+written as a single null value, and on the TinkerPop 3.7.4 server the examples
+run against, a property written with a null value ends up removed. In observable terms both
 routes end with the property gone and the field reading as zero, but only
 the slice path is dropped by the driver itself — the null path's outcome is
 the backend's.
@@ -139,23 +132,24 @@ blast radius: `Delete` on a query with no `Where` drops the entire label.
 
 The write paths keep `last_modified` current as part of the write itself:
 
-- `Create` stamps `created_at` unconditionally, and `last_modified` too when
-  tracking is on.
-- `Save` on an existing vertex refreshes `last_modified`; the driver does not
-  re-stamp `created_at`.
-- `Update` / `Updates` and `RemoveProperty` / `RemoveProperties` refresh
-  `last_modified` in the same traversal as the write — even a failed,
-  rejected validation writes nothing, stamp included.
+- `driver.Create` stamps `created_at` unconditionally, and `last_modified`
+  too when tracking is on.
+- `driver.Save` on an existing vertex refreshes `last_modified`; the driver
+  does not re-stamp `created_at`.
+- `Query.Update` / `Query.Updates` and `Query.RemoveProperty` /
+  `Query.RemoveProperties` refresh `last_modified` in the same traversal as
+  the write — even a rejected validation writes nothing, not even the stamp.
 
 A model can rename the tracked property or disable tracking entirely by
 implementing `gsmtypes.LastModifiedPropertyType` — return a property name to
 rename it, or the empty string to stop the driver stamping anything. The
 [Interfaces & Extensibility](interfaces.md#last-modified-tracking) page and
 the [Last-Modified Tracking](../guides/last-modified.md) guide cover the
-mechanics. Renaming is safe for models that embed `gsmtypes.Vertex`: a zero
-`last_modified` field that is not the tracked property is skipped on
-struct-based writes, so a renamed or disabled model never persists a
-`0001-01-01T00:00:00Z` timestamp.
+mechanics. Renaming is a two-step job for models that embed `gsmtypes.Vertex`:
+override `SetVertexLastModified` so the driver stamps your custom field and
+the embedded `LastModified` field stays zero, which the write path skips.
+Without that redirect the embedded field is stamped and written as
+`last_modified`.
 
 ## Where to next
 

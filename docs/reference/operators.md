@@ -33,7 +33,22 @@ Two behaviors apply to every constant:
 | `IN`         | `"in"`       | `Where("name", comparator.IN, names)`       | `Has(field, P.Within(values))`. A slice value is expanded element by element; a single value is treated as a one-element set |
 | `WITHOUT`    | `"without"`  | `Where("name", comparator.WITHOUT, names)`  | `Has(field, P.Without(values))`. The same slice handling as `IN`                                        |
 
-## Exact match and a range: EQ and GTE in context
+## Values outside the operator set
+
+Any comparator value outside the nine constants and the six lowercase
+aliases adds no condition: the `Where` is ignored, the query runs
+unfiltered, and no error is returned (GSM `gremlin/driver/query.go`,
+`addQueryConditions` has no fallback case). Pin it with a field/value pair
+you know matches nothing.
+
+Empty slices have set semantics: `IN` with an empty slice matches nothing;
+`WITHOUT` with an empty slice matches everything.
+
+Slice-valued properties hold several values per vertex; how `EQ` matches
+against them follows Gremlin's own multi-valued property rules — see
+[Writes](../concepts/writes.md) for how slices are stored.
+
+## EQ and GTE in context
 
 <<< ../../examples/queries/queries.go#where-eq
 
@@ -42,9 +57,9 @@ Two behaviors apply to every constant:
 `FindByName` shows `EQ` against a property; `AdultsNamed` chains it with a
 `GTE` on `age` — chained conditions are combined with AND.
 
-## Set, range, and text membership: GT, IN, and CONTAINS in context
+## GT, IN, and CONTAINS in context
 
-<<< ../../examples/gremling2gsm/gremling2gsm.go#pattern-comparators
+<<< ../../examples/gremlin2gsm/gremlin2gsm.go#pattern-comparators
 
 `OlderThanAge` compares with `GT`, `NamedEither` passes a slice to `IN`,
 and `NamedWith` gives `CONTAINS` the string value it applies to. For

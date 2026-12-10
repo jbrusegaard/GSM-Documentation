@@ -10,7 +10,7 @@ its write paths:
 - `Query.Update` / `Query.Updates` and `RemoveProperty` /
   `RemoveProperties` refresh `last_modified` in the same traversal as the
   write — and only after every property key has validated, so a rejected
-  update writes nothing, stamp included
+  update writes nothing, not even the stamp
   (`gremlin/driver/query.go`).
 
 A model changes that behavior by implementing
@@ -19,6 +19,9 @@ tracked property, or the empty string to stop the driver stamping anything.
 The name is resolved once from a zero value of the type and cached, so the
 implementation must be static — a constant that does not depend on receiver
 state.
+
+_Requires GSM v0.6.5 and a driver opened as described in
+[Getting Started](../getting-started.md)._
 
 ## Renaming to `updated_at`
 
@@ -33,12 +36,11 @@ which the write path skips:
 
 <<< ../../examples/guides/lastmodified.go#retitle-article
 
-The live test runs all three write paths against a Gremlin server and
-raw-reads the stored vertex after each: `updated_at` is present,
-`created_at` is present, and **no** `last_modified` property exists —
-after create, after `Save`, and after a targeted `Update`. After create and
-after the `Update`, the test also pins the stored `updated_at` value to the
-in-memory stamp at the server's millisecond precision.
+After each of the three write paths, a raw read of the stored vertex shows
+`updated_at` and `created_at` present and **no** `last_modified` property —
+after create, after `Save`, and after a targeted `Update`. The stored
+`updated_at` matches the in-memory stamp at the server's millisecond
+precision.
 
 ## Disabling tracking
 
@@ -48,31 +50,21 @@ explicitly are persisted.
 
 <<< ../../examples/guides/lastmodified.go#disabled-tracking
 
-The live test pins the disabled model through create, `Save`, and a targeted
-`Update`: no `last_modified` property is ever stored, while `created_at` is
-still stamped on create.
+No `last_modified` property is ever stored — through create, `Save`, and a
+targeted `Update` — while `created_at` is still stamped on create.
 
-## The zero-value leak, and the v0.6.5 skip
+## Zero-value writes and the v0.6.5 fix
 
 Both recipes above rely on one write-path rule: a zero `last_modified` field
 that is **not** the tracked property is skipped on struct-based writes
-(`gremlin/driver/utils.go`). Earlier driver versions wrote that embedded
-zero out as `0001-01-01T00:00:00Z` on every save — which made it impossible
-to actually disable tracking for models embedding `gsmtypes.Vertex`, since
-the property came back on every write. In v0.6.5 the skip is in place. The
-GSM repository's own test suite pins the behavior in
-`gremlin/driver/last_modified_test.go`:
+(`gremlin/driver/utils.go`). Driver versions before v0.6.5 wrote that
+embedded zero out as `0001-01-01T00:00:00Z` on every save, which made
+tracking impossible to disable for models embedding `gsmtypes.Vertex`. In
+v0.6.5 the field is skipped.
 
-- `TestRenamedLastModifiedZeroEmbeddedFieldSkipped` — a renamed model with
-  the redirected setter stores `updated_at` and never persists
-  `last_modified`, across create and save.
-- `TestEmbeddedVertexLastModifiedTrackingDisabled` — a disabled embedded
-  model stores no `last_modified` after create or `Save`, and an explicitly
-  set value still persists.
-- `TestSerializedLastModifiedZeroReachesSerializer` — the one exemption: a
-  `SerializerType` field tagged `last_modified` is always written, zero
-  included, because its zero value's serialization may be a meaningful
-  sentinel.
+The one exemption: a `SerializerType` field tagged `last_modified` is
+always written, zero included, because its zero value's serialization may be
+a meaningful sentinel.
 
 ## Where to next
 
