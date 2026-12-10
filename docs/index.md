@@ -32,10 +32,12 @@ These docs use **GSM** — short for GraphStructManager — throughout. The site
 documents **v0.6.5** against TinkerPop 3.7.4; see
 [Version notes](reference/compatibility.md) for compatibility.
 
-[![Go 1.27+](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev/doc/go1.27)
-[![GSM v0.6.5](https://img.shields.io/badge/GSM-v0.6.5-blue?style=flat-square)](https://github.com/jbrusegaard/graph-struct-manager/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](https://github.com/jbrusegaard/graph-struct-manager/blob/main/LICENSE)
-[![Deploy docs](https://github.com/jbrusegaard/GSM-Documentation/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/jbrusegaard/GSM-Documentation/actions/workflows/deploy.yml)
+<div class="gsm-badges">
+  <a href="https://go.dev/doc/go1.27"><img alt="Go 1.27+" src="https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white"></a>
+  <a href="https://github.com/jbrusegaard/graph-struct-manager/releases"><img alt="GSM v0.6.5" src="https://img.shields.io/badge/GSM-v0.6.5-blue?style=flat-square"></a>
+  <a href="https://github.com/jbrusegaard/graph-struct-manager/blob/main/LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green?style=flat-square"></a>
+  <a href="https://github.com/jbrusegaard/GSM-Documentation/actions/workflows/deploy.yml"><img alt="Deploy docs: passing" src="https://github.com/jbrusegaard/GSM-Documentation/actions/workflows/deploy.yml/badge.svg?branch=main"></a>
+</div>
 
 ## Quick start
 

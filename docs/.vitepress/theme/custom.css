@@ -37,3 +37,24 @@
   background-color: var(--vp-c-brand-2);
   color: var(--vp-c-bg);
 }
+
+/* Home-page badge row: display images inline and centered with room to breathe.
+   VitePress renders doc images as blocks; the flex row overrides that. */
+.vp-doc .gsm-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1.75rem 0 2.5rem;
+}
+
+.vp-doc .gsm-badges a {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.vp-doc .gsm-badges a img {
+  display: inline-block;
+  margin: 0;
+}
